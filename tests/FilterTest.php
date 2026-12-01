@@ -162,11 +162,15 @@ final class FilterTest extends TestCase {
 			public function draw( string $key, array $filter ): string {
 				ob_start();
 
+				// Not returned from inside `finally`, which PHP 8.6 deprecates
+				// and which swallowed an exception the render threw.
 				try {
 					$this->render_filter_field( $key, $filter );
 				} finally {
-					return (string) ob_get_clean();
+					$printed = (string) ob_get_clean();
 				}
+
+				return $printed;
 			}
 		};
 

@@ -87,6 +87,14 @@ export function updateTile( tile, values, icons ) {
 	all( '.reports-tile-change', tile ).forEach( ( change ) => {
 		change.classList.remove( 'change-up', 'change-down', 'change-neutral' );
 
+		// A tile whose figure is better falling says so with a tone; one
+		// that does not is coloured by its direction.
+		if ( values.change_tone ) {
+			change.dataset.tone = values.change_tone;
+		} else {
+			delete change.dataset.tone;
+		}
+
 		if ( values.change === null || ! values.change_direction ) {
 			change.classList.add( 'change-neutral' );
 			change.replaceChildren();
@@ -100,9 +108,13 @@ export function updateTile( tile, values, icons ) {
 
 		change.classList.add( 'change-' + direction );
 		change.innerHTML = ( icons || {} )[ direction ] || '';
+		// The server's figure, written as the site writes numbers; worked
+		// out here only from an older server that sends none.
 		change.append(
 			document.createTextNode(
-				' ' + Math.abs( values.change ).toFixed( 1 ) + '%'
+				' ' +
+					( values.formatted_change ||
+						Math.abs( values.change ).toFixed( 1 ) + '%' )
 			)
 		);
 	} );

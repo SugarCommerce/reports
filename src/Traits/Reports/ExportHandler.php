@@ -102,6 +102,7 @@ trait ExportHandler {
 	 * @return bool Success status.
 	 */
 	public function write_csv_batch( string $file_path, array $data, bool $is_first_batch, array $headers = [] ): bool {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
 		$fp = fopen( $file_path, $is_first_batch ? 'w' : 'a' );
 
 		if ( ! $fp ) {
@@ -110,6 +111,7 @@ trait ExportHandler {
 
 		// Add BOM for Excel UTF-8 compatibility on first batch
 		if ( $is_first_batch ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
 			fwrite( $fp, Csv::BOM );
 		}
 
@@ -137,6 +139,7 @@ trait ExportHandler {
 			}
 		}
 
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
 		fclose( $fp );
 
 		return true;

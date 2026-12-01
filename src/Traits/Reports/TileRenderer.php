@@ -120,8 +120,9 @@ trait TileRenderer {
                 <?php if ( $change !== null && $change_direction ) : ?>
                     <?php
                     $direction = in_array( $change_direction, [ 'up', 'down' ], true ) ? $change_direction : 'neutral';
+                    $tone      = Format::tone( $direction, (string) ( $component['rising'] ?? 'good' ) );
                     ?>
-                    <div class="reports-tile-change change-<?php echo esc_attr( $direction ); ?>">
+                    <div class="reports-tile-change change-<?php echo esc_attr( $direction ); ?>"<?php echo null !== $tone ? ' data-tone="' . esc_attr( $tone ) . '"' : ''; ?>>
                         <?php echo Format::change_icon( $direction ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by the icon helper. ?>
                         <?php
                         // The magnitude only: the arrow beside it carries the
@@ -129,7 +130,7 @@ trait TileRenderer {
                         // number_format_i18n, not number_format — a German
                         // admin was reading 1.204,50 in the value above and
                         // 25.0% in the change below it.
-                        echo esc_html( number_format_i18n( (float) $change, 1 ) . '%' );
+                        echo esc_html( Format::change_size( (float) $change ) );
                         ?>
                     </div>
                 <?php else : ?>

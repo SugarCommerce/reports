@@ -180,6 +180,15 @@ trait ExportEndpoints {
 			'success'         => true,
 			'processed_items' => $processed_items,
 			'total_items'     => $config['total_items'],
+			// Written here, with number_format_i18n(), so the line under the
+			// bar reads "13,000 / 1,000,053" -- or "13.000 / 1.000.053" -- as
+			// the figures on the page do. The script never formats a number.
+			'progress'        => sprintf(
+				/* translators: 1: number of rows processed so far, 2: total rows, each already written as the site writes numbers ("1,000,053"). */
+				__( 'Processing %1$s / %2$s', 'sugarcommerce' ),
+				number_format_i18n( $processed_items ),
+				number_format_i18n( (int) $config['total_items'] )
+			),
 			'is_complete'     => $is_complete,
 		];
 
@@ -252,9 +261,10 @@ trait ExportEndpoints {
 			// Core's no-cache headers (filterable through nocache_headers).
 			nocache_headers();
 
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- The file streamed to the browser as it is read; WP_Filesystem would hold a whole export in memory first. Checked above to be inside this report's own export directory.
 			readfile( $real );
 
-			unlink( $real );
+			wp_delete_file( $real );
 			delete_transient( self::export_key( $export_token ) );
 
 			return true;

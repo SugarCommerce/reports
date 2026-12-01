@@ -107,6 +107,11 @@ whose legend names the slices (`show_legend`: `auto`, `true` or `false`).
   A tile's money is the other way round: minor units (4999), or a decimal
   amount written with its point (`'49.99'`, as `$wpdb` hands back a DECIMAL
   column), read in the currency's own places, so `'99.00'` yen is ¥99.
+  A tile's count is `number` (the default) or `integer`, the chart's word
+  for it: either way grouped as the site writes numbers, "178,332".
+* A tile's `rising` says what a rise means: `good` (the default), `bad` --
+  failed sign-ins, refunds, churn: up is red, down is green, the arrow
+  still pointing the way the figure went -- or `neutral`, grey either way.
 * `secondary_axis` is `true` for a count, or `[ 'value_format' => ..., 'label' => ... ]`.
 * `headline` and `caption` are values or callables handed the range and the
   component. A caption replaces `description` when it has something to say.
@@ -216,6 +221,10 @@ first; read by key, every batch costs the same.
 	];
 },
 ```
+
+Each batch's answer carries `progress`, the line under the bar ("Processing
+13,000 / 1,000,053"), with its numbers written by `number_format_i18n()` as
+the site writes them; the script prints it and formats nothing itself.
 
 ## Built only when it is needed
 

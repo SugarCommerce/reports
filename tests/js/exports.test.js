@@ -170,6 +170,28 @@ describe( 'an export', () => {
 		} );
 	} );
 
+	test( "the line under the bar is the server's, numbers and all", async () => {
+		startReport( {
+			routes: {
+				'export/start': () => ( { success: true, export_token: 't' } ),
+				'export/batch': ( request ) =>
+					JSON.parse( request.body ).batch === 0
+						? {
+								success: true,
+								processed_items: 13000,
+								total_items: 1000053,
+								progress: 'Processing 13,000 / 1,000,053',
+							}
+						: new Promise( () => {} ),
+			},
+		} );
+
+		click( $( '.reports-export-button' ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+
+		expect( card().label ).toBe( 'Processing 13,000 / 1,000,053' );
+	} );
+
 	test( 'the bar follows the batches', async () => {
 		let release;
 		startReport( {

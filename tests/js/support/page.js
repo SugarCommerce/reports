@@ -14,7 +14,7 @@ export const STRINGS = {
 	noChartData: 'Nothing to chart for this period yet.',
 	exporting: 'Exporting...',
 	preparing: 'Preparing export...',
-	processing: 'Processing %1$d / %2$d',
+	processing: 'Processing %1$s / %2$s',
 	complete: 'Export complete!',
 	download: 'Download CSV',
 	exportFailed: 'Export failed',

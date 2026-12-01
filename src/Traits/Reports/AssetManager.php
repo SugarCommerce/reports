@@ -101,8 +101,8 @@ trait AssetManager {
 				// Export
 				'exporting'      => __( 'Exporting...', 'sugarcommerce' ),
 				'preparing'      => __( 'Preparing export...', 'sugarcommerce' ),
-				/* translators: 1: number of rows processed so far, 2: total rows */
-				'processing'     => __( 'Processing %1$d / %2$d', 'sugarcommerce' ),
+				/* translators: 1: number of rows processed so far, 2: total rows, each already written as the reader writes numbers ("1,000,053"). */
+				'processing'     => __( 'Processing %1$s / %2$s', 'sugarcommerce' ),
 				'complete'       => __( 'Export complete!', 'sugarcommerce' ),
 				'download'       => __( 'Download CSV', 'sugarcommerce' ),
 				'exportFailed'   => __( 'Export failed', 'sugarcommerce' ),

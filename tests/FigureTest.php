@@ -102,11 +102,15 @@ final class FigureTest extends TestCase {
 			private function capture( callable $render ): string {
 				ob_start();
 
+				// Not returned from inside `finally`, which PHP 8.6 deprecates
+				// and which swallowed an exception the render threw.
 				try {
 					$render();
 				} finally {
-					return (string) ob_get_clean();
+					$printed = (string) ob_get_clean();
 				}
+
+				return $printed;
 			}
 		};
 	}

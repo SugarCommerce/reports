@@ -156,6 +156,10 @@ trait ComponentData {
 							'formatted_value'  => $formatted,
 							'change'           => $change,
 							'change_direction' => $change_direction,
+							// Written here, as the page wrote it, so a refresh
+							// says "40,3%" on a German site and not "40.3%".
+							'formatted_change' => null !== $change && is_numeric( $change ) ? Format::change_size( (float) $change ) : null,
+							'change_tone'      => is_string( $change_direction ) ? Format::tone( $change_direction, (string) ( $component['rising'] ?? 'good' ) ) : null,
 						];
 						break;
 

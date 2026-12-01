@@ -108,6 +108,32 @@ describe( 'a tile', () => {
 		expect( change().innerHTML ).toBe( ARROWS.neutral + ' 0.0%' );
 	} );
 
+	test( "the server's figure for the change, and its tone", () => {
+		updateTile(
+			tile(),
+			{
+				change: 40.25,
+				change_direction: 'up',
+				formatted_change: '40,3%',
+				change_tone: 'bad',
+			},
+			ARROWS
+		);
+
+		expect( change().innerHTML ).toBe( ARROWS.up + ' 40,3%' );
+		expect( change().dataset.tone ).toBe( 'bad' );
+
+		// The next refresh says nothing of a tone: the tile is coloured by
+		// its direction again.
+		updateTile(
+			document.querySelector( '.reports-tile' ),
+			{ change: 3, change_direction: 'down' },
+			ARROWS
+		);
+
+		expect( change().dataset.tone ).toBeUndefined();
+	} );
+
 	test( 'no arrows handed over: the figure alone', () => {
 		updateTile(
 			tile(),

@@ -135,6 +135,19 @@ final class ExportBatchTest extends TestCase {
 		$this->assertSame( [ '1', '2', '3', '4', '5', '6', '7', '8', '9', '10' ], array_slice( $lines, 1 ) );
 	}
 
+	public function test_the_progress_line_writes_its_numbers_as_the_site_does(): void {
+		$this->report( true );
+
+		$config                = get_transient( Runtime::key( 'export' ) . '_a-token' );
+		$config['total_items'] = 1000053;
+		set_transient( Runtime::key( 'export' ) . '_a-token', $config );
+
+		$answer = $this->run_batches()[0];
+
+		$this->assertSame( 'Processing 4 / 1,000,053', $answer['progress'] );
+		$this->assertSame( 1000053, $answer['total_items'], 'The counts stay numbers for anything that reads them.' );
+	}
+
 	public function test_plain_rows_are_paged_by_offset(): void {
 		$this->report( false );
 

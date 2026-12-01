@@ -155,6 +155,40 @@ final class FormatTest extends TestCase {
 	}
 
 	/**
+	 * An integer is a whole number, grouped, as a chart's `integer` is.
+	 *
+	 * It used to fall through to the bare value, so a tile given the word
+	 * a chart takes printed `178332` beside figures written `1,204`.
+	 */
+	public function test_an_integer_is_grouped_and_whole(): void {
+		$this->assertSame( '178,332', $this->renderer()->format( 178332, 'integer' ) );
+		$this->assertSame( '1,205', $this->renderer()->format( 1204.6, 'integer' ) );
+		$this->assertSame( '0', $this->renderer()->format( '', 'integer' ) );
+	}
+
+	/**
+	 * A tile that says a rise is bad news is coloured by the news, and its
+	 * arrow still goes the way the figure went.
+	 */
+	public function test_a_rise_is_good_news_unless_the_tile_says_otherwise(): void {
+		$this->assertNull( Format::tone( 'up', 'good' ), 'The default reading has no tone of its own.' );
+		$this->assertNull( Format::tone( 'up', 'anything' ) );
+		$this->assertSame( 'bad', Format::tone( 'up', 'bad' ) );
+		$this->assertSame( 'good', Format::tone( 'down', 'bad' ) );
+		$this->assertSame( 'neutral', Format::tone( 'up', 'neutral' ) );
+		$this->assertNull( Format::tone( 'neutral', 'bad' ), 'Level is level, whatever a rise would mean.' );
+	}
+
+	/**
+	 * A change is written as the site writes numbers, with no sign.
+	 */
+	public function test_a_change_is_its_size_to_one_place(): void {
+		$this->assertSame( '40.3%', Format::change_size( 40.25 ) );
+		$this->assertSame( '7.0%', Format::change_size( -7 ) );
+		$this->assertSame( '1,204.5%', Format::change_size( 1204.5 ) );
+	}
+
+	/**
 	 * A decimal always shows two.
 	 */
 	public function test_a_decimal_always_shows_two(): void {
@@ -285,6 +319,17 @@ final class FormatTest extends TestCase {
 						'currency'      => 'GBP',
 						'data_callback' => static fn(): array => [ 'rows' => $rows ],
 					],
+					'failures'  => [
+						'type'          => 'tile',
+						'tab'           => 'main',
+						'rising'        => 'bad',
+						'data_callback' => static fn(): array => [ 'value' => 125, 'previous_value' => 100 ],
+					],
+					'sales'     => [
+						'type'          => 'tile',
+						'tab'           => 'main',
+						'data_callback' => static fn(): array => [ 'value' => 125, 'previous_value' => 100 ],
+					],
 					'target'    => [
 						'type'          => 'progress',
 						'tab'           => 'main',
@@ -311,6 +356,13 @@ final class FormatTest extends TestCase {
 		$this->assertSame( '£49.00', $page, 'The page itself is wrong, which is a different test.' );
 		$this->assertSame( $page, $components['countries']['rows'][0]['formatted_value'] ?? null, 'A breakdown row changed on refresh.' );
 		$this->assertSame( '£49.00 of £100.00', $components['target']['formatted_figures'] ?? null, 'A progress bar changed on refresh.' );
+
+		// A tile's change, as the page writes it, and its tone when it
+		// says a rise is bad news.
+		$this->assertSame( '25.0%', $components['failures']['formatted_change'] ?? null, 'A tile\'s change changed on refresh.' );
+		$this->assertSame( 'bad', $components['failures']['change_tone'] ?? null );
+		$this->assertArrayHasKey( 'change_tone', $components['sales'] );
+		$this->assertNull( $components['sales']['change_tone'], 'A tile that says nothing has no tone of its own.' );
 
 		// And the arithmetic still had its float.
 		$this->assertSame( 100.0, $components['countries']['rows'][0]['width'] ?? null );

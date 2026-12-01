@@ -305,6 +305,25 @@ final class ComponentTest extends TestCase {
 	}
 
 	/**
+	 * More failures is bad news: red, with the arrow still pointing up. A
+	 * tile that says nothing about it is drawn as it always was.
+	 */
+	public function test_a_rise_can_be_bad_news(): void {
+		$tile = [
+			'type'          => 'tile',
+			'title'         => 'Failed sign-ins',
+			'rising'        => 'bad',
+			'data_callback' => fn() => [ 'value' => 1250, 'previous_value' => 1000 ],
+		];
+
+		$this->assertStringContainsString( '<div class="reports-tile-change change-up" data-tone="bad">', $this->renderer()->draw( 'failed', $tile ) );
+
+		unset( $tile['rising'] );
+
+		$this->assertStringContainsString( '<div class="reports-tile-change change-up">', $this->renderer()->draw( 'failed', $tile ) );
+	}
+
+	/**
 	 * A fall is a fall.
 	 */
 	public function test_a_fall_is_marked_as_one(): void {

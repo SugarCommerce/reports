@@ -842,6 +842,24 @@
     background: #f0f0f2;
 }
 
+/* A tile whose figure is better falling -- `rising` => `bad` -- is coloured
+   by whether the change is good news, and the arrow still says which way it
+   went: failed sign-ins up is red. After the direction rules, so it wins. */
+.reports-tile-change[data-tone="good"] {
+    color: #0a6b2e;
+    background: #e7f6ec;
+}
+
+.reports-tile-change[data-tone="bad"] {
+    color: #b32d2e;
+    background: #fcebec;
+}
+
+.reports-tile-change[data-tone="neutral"] {
+    color: #5c5f66;
+    background: #f0f0f2;
+}
+
 /* An outline icon drawn at 14px has a hairline stroke; at 2 it weighs what
    the number beside it does, as the Dashicon it replaced did. */
 .reports-tile-change .sugarcommerce-icon {

@@ -33,6 +33,45 @@ use SugarCommerce\Text\Numbers;
 final class Format {
 
 	/**
+	 * Whether a change is good news, for a tile whose figure is better
+	 * falling: failed sign-ins, refunds, churn.
+	 *
+	 * A tile's `rising` says what a rise means -- `good`, the default, `bad`
+	 * or `neutral` -- and the arrow keeps saying which way it went. Only a
+	 * tile that says something other than the default has a tone of its
+	 * own; every other tile is coloured by its direction, as it always was.
+	 *
+	 * @param string $direction up, down or neutral.
+	 * @param string $rising    What a rise means: good, bad or neutral.
+	 *
+	 * @return string|null good, bad or neutral; null for the default reading.
+	 */
+	public static function tone( string $direction, string $rising ): ?string {
+		if ( ! in_array( $rising, [ 'bad', 'neutral' ], true ) || ! in_array( $direction, [ 'up', 'down' ], true ) ) {
+			return null;
+		}
+
+		if ( 'neutral' === $rising ) {
+			return 'neutral';
+		}
+
+		return 'up' === $direction ? 'bad' : 'good';
+	}
+
+	/**
+	 * A change as a tile shows it: its size, one decimal, as the site writes
+	 * numbers -- `40.3%`, `40,3%` -- with no sign, since the arrow beside it
+	 * carries the direction.
+	 *
+	 * @param float $change The change, in per cent.
+	 *
+	 * @return string
+	 */
+	public static function change_size( float $change ): string {
+		return number_format_i18n( abs( $change ), 1 ) . '%';
+	}
+
+	/**
 	 * The arrow a change is shown with, by direction.
 	 */
 	public const array CHANGE_ICONS = [
@@ -50,7 +89,7 @@ final class Format {
 	 * A value, in the format a component asked for.
 	 *
 	 * @param mixed  $value    The value.
-	 * @param string $format   currency, percentage, number, decimal, date, datetime.
+	 * @param string $format   currency, percentage, number, integer, decimal, date, datetime.
 	 * @param string $currency Currency code, for the money one.
 	 *
 	 * @return string
@@ -69,6 +108,12 @@ final class Format {
 				return self::has_fraction( $value )
 					? number_format_i18n( (float) $value, 2 )
 					: number_format_i18n( (int) $value );
+
+			case 'integer':
+				// What a chart calls a count. Said of a tile it meant the
+				// same, and printed the bare digits -- "178332" beside
+				// figures written "1,204".
+				return number_format_i18n( (int) round( (float) $value ) );
 
 			case 'decimal':
 				return number_format_i18n( (float) $value, 2 );

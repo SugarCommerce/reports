@@ -143,13 +143,17 @@ export function bindExports( root, { rest, url, preset, href, navigate, t } ) {
 
 					width( done + '%' );
 					say( percent, done + '%' );
+					// The server's words, with its numbers already written
+					// as the site writes them ("1,000,053"); counted here
+					// only from an older server that sends none.
 					say(
 						label,
-						t(
-							'processing',
-							answer.processed_items,
-							answer.total_items
-						)
+						answer.progress ||
+							t(
+								'processing',
+								answer.processed_items,
+								answer.total_items
+							)
 					);
 
 					if ( ! answer.is_complete ) {
