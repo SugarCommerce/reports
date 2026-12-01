@@ -748,6 +748,10 @@
     flex-shrink: 0;
 }
 
+.reports-tile.has-icon .reports-tile-icon {
+    display: inline-flex;
+}
+
 .reports-tile-icon .sugarcommerce-icon {
     font-size: 14px;
     width: 14px;

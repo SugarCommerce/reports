@@ -286,6 +286,7 @@ the report counts its tabs.
 Reports::register( 'my-analytics', [
 	'layout'        => 'auto',   // 'auto', 'tabs' or 'sidebar'
 	'sidebar_after' => 6,        // 'auto' is a sidebar above this many tabs
+	'tile_icons'    => true,     // each tile's icon beside its title; off by default
 
 	'tabs'          => [
 		'overview' => [ 'label' => __( 'Overview', 'my-plugin' ), 'icon' => 'heroicons-outline:chart-bar' ],

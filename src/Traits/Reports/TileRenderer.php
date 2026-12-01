@@ -79,7 +79,7 @@ trait TileRenderer {
         $icon = Format::icon( $component['icon'] ?? '' );
 
         ?>
-        <div class="reports-tile"
+        <div class="reports-tile<?php echo ! empty( $this->config['tile_icons'] ) && '' !== $icon ? ' has-icon' : ''; ?>"
             data-component-id="<?php echo esc_attr( $component_id ); ?>">
 
             <div class="reports-tile-header">

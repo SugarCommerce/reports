@@ -243,6 +243,28 @@ final class ComponentTest extends TestCase {
 	}
 
 	/**
+	 * A tile's icon is shown only where the report asks for tile icons:
+	 * off, as it has always been, it is drawn and hidden.
+	 */
+	public function test_a_tile_shows_its_icon_only_when_the_report_asks(): void {
+		$tile = [
+			'type'          => 'tile',
+			'title'         => 'Sales',
+			'icon'          => 'dashicons-chart-bar',
+			'data_callback' => fn() => [ 'value' => 1 ],
+		];
+
+		$plain = $this->renderer();
+
+		$this->assertStringNotContainsString( 'has-icon', $plain->draw( 'sales', $tile ) );
+
+		$iconic = $this->renderer();
+		( fn() => $this->config = [ 'tile_icons' => true ] )->call( $iconic );
+
+		$this->assertStringContainsString( 'reports-tile has-icon', $iconic->draw( 'sales', $tile ) );
+	}
+
+	/**
 	 * A tile with no callback shows nought rather than nothing.
 	 *
 	 * A blank space where a number belongs reads as a broken page. Nought is

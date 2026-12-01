@@ -144,6 +144,10 @@ class Reports {
 		'header_title'     => '',
 		'header_class'     => '',
 
+        // Whether a tile shows its icon beside its title. Off, as it has
+        // been: a tile with no icon of its own is given a generic one.
+		'tile_icons'       => false,
+
         // Date range options
             'date_presets'     => [],
 		'default_preset'   => 'this_month',
