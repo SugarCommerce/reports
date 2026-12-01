@@ -250,7 +250,8 @@ if ( ! function_exists( 'get_transient' ) ) {
 
 if ( ! function_exists( 'set_transient' ) ) {
 	function set_transient( $key, $value, $expires = 0 ) {
-		$GLOBALS['rp_transients'][ $key ] = $value;
+		$GLOBALS['rp_transients'][ $key ]         = $value;
+		$GLOBALS['rp_transient_expires'][ $key ] = $expires;
 
 		return true;
 	}

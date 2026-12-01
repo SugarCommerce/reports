@@ -26,6 +26,7 @@ the callbacks that fetch the numbers.
 * Refresh in place when the range or a filter changes, without a page load
 * Offer a CSV export of what is on screen, batched so it does not time out
 * Let each person hide the components they do not read, per tab, from Screen Options
+* Keep a figure that is slow to work out: five minutes while its period runs, a day once it has ended
 
 ## Installation
 
@@ -255,6 +256,31 @@ never run it. What it returns is merged over the array, and the
 `sugarcommerce_reports_register` filter sees the two together, when it runs.
 `add_tab()`, `add_component()` and `add_export()` called before then are kept
 and applied on top of it. `is_built()` says whether it has run.
+
+## Keeping figures
+
+A report page asks for a dozen figures, and on a big table each one can be
+most of a second. `Cache` keeps them: a figure for a period still running --
+its end within five minutes of now -- for five minutes, one for a period that
+has ended for a day. A running period's end is a different second each time,
+so it is kept under its start and end taken down to five minutes: everybody
+asking in the same five minutes is given the same figure.
+
+```php
+use SugarCommerce\Reports\Cache;
+
+$cache = new Cache( 'myplugin_stats', 'myplugin_report_cache_seconds' );
+
+// In a data_callback: the range as the report hands it over (UTC).
+return $cache->remember( 'orders', $range, [ $status ], fn() => myplugin_count_orders( $range, $status ) );
+```
+
+Transients are `{prefix}_{hash}` of what was asked, the period and the
+arguments. The filter (`{prefix}_cache_seconds` when not named, so a plugin
+can keep the one it has) is handed the lifetime -- `Cache::LIVE` or
+`Cache::ENDED` -- and whether the period is running; under 1 works every
+figure out every time, which a test of the query itself wants. A longer
+lifetime for a running period rounds its ends to that length.
 
 ## Whose days: UTC or the site's
 
@@ -520,7 +546,8 @@ again and fails when the result differs from what was committed.
 * `src/RestApi.php`: the routes and the checks they share, with
   `src/Traits/RestApi/` (routes, permissions, component data, exports,
   preferences).
-* `src/Registry.php`, `Datasets.php` (series for charts), `Format.php`, and
+* `src/Registry.php`, `Datasets.php` (series for charts), `Format.php`,
+  `Cache.php` (figures kept for a while), and
   `src/Utils/Runtime.php` (hook, handle and route names).
 * `src/` is PHP only. The script's sources are in `assets/js/`, built to
   `assets/build/`; the styles are in `assets/css/`.
