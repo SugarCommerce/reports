@@ -36,7 +36,10 @@ trait MenuBuilder {
                     $this->menu_setting( 'menu_title' ),
                     $this->menu_setting( 'capability' ),
                     $this->menu_setting( 'menu_slug' ),
-                    [ $this, 'render_page' ]
+                    [ $this, 'render_page' ],
+                    // Where it sits under its parent, as at the top level;
+                    // null is after whatever is there.
+                    is_numeric( $this->menu_setting( 'position' ) ) ? $this->menu_setting( 'position' ) : null
             );
         } else {
             $this->hook_suffix = add_menu_page(
