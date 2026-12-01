@@ -33,6 +33,11 @@ namespace SugarCommerce\Reports;
  * The filter is handed the lifetime and whether the period is running; 0
  * works every figure out every time, which a test of the query itself
  * wants.
+ *
+ * A figure that should follow now more closely -- a count on a list that
+ * new rows arrive in -- names a shorter lifetime for a running period:
+ *
+ *     $cache = new Cache( 'myplugin_counts', '', MINUTE_IN_SECONDS );
  */
 final class Cache {
 
@@ -55,6 +60,13 @@ final class Cache {
 	private readonly string $filter;
 
 	/**
+	 * Seconds a figure for a period still running is kept.
+	 *
+	 * @var int
+	 */
+	private readonly int $live;
+
+	/**
 	 * Name it.
 	 *
 	 * @param string $prefix What every transient's name starts with,
@@ -62,9 +74,14 @@ final class Cache {
 	 * @param string $filter The lifetime's filter. `{prefix}_cache_seconds`
 	 *                       when not named, so a plugin can keep the one
 	 *                       it already has.
+	 * @param int    $live   Seconds a figure for a period still running is
+	 *                       kept, before the filter: LIVE unless shorter
+	 *                       (or longer) is wanted. Whether a period is
+	 *                       running is still its end within LIVE of now.
 	 */
-	public function __construct( private readonly string $prefix, string $filter = '' ) {
+	public function __construct( private readonly string $prefix, string $filter = '', int $live = self::LIVE ) {
 		$this->filter = '' !== $filter ? $filter : $prefix . '_cache_seconds';
+		$this->live   = max( 1, $live );
 	}
 
 	/**
@@ -91,11 +108,12 @@ final class Cache {
 		 * Filters how long a report figure is kept, in seconds; 0 works every
 		 * one out every time.
 		 *
-		 * @param int  $seconds LIVE for a period still running, ENDED for one
-		 *                      that has ended.
+		 * @param int  $seconds The lifetime for a period still running (LIVE
+		 *                      unless the cache was given another), ENDED
+		 *                      for one that has ended.
 		 * @param bool $running Whether the period runs up to now.
 		 */
-		$seconds = (int) apply_filters( $this->filter, $running ? self::LIVE : self::ENDED, $running );
+		$seconds = (int) apply_filters( $this->filter, $running ? $this->live : self::ENDED, $running );
 
 		if ( $seconds < 1 ) {
 			return $work();

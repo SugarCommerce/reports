@@ -30,7 +30,12 @@ trait MenuBuilder {
      */
     public function register_menu(): void {
         if ( ! empty( $this->menu_setting( 'parent_slug' ) ) ) {
-            $this->hook_suffix = add_submenu_page(
+            // False for anybody without the capability (core registers the
+            // page so the URL still refuses properly): there is no screen
+            // for them, so nothing to hang help or options off -- and false
+            // is not a hook suffix, which would be a fatal on every admin
+            // page they open.
+            $hook_suffix = add_submenu_page(
                     $this->menu_setting( 'parent_slug' ),
                     $this->menu_setting( 'page_title' ),
                     $this->menu_setting( 'menu_title' ),
@@ -41,6 +46,12 @@ trait MenuBuilder {
                     // null is after whatever is there.
                     is_numeric( $this->menu_setting( 'position' ) ) ? $this->menu_setting( 'position' ) : null
             );
+
+            if ( ! is_string( $hook_suffix ) ) {
+                return;
+            }
+
+            $this->hook_suffix = $hook_suffix;
         } else {
             $this->hook_suffix = add_menu_page(
                     $this->menu_setting( 'page_title' ),

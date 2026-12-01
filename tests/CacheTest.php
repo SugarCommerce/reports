@@ -213,4 +213,28 @@ final class CacheTest extends TestCase {
 		$this->assertSame( 1, $this->worked, 'The same hour.' );
 		$this->assertSame( 3600, $this->kept_for() );
 	}
+
+	public function test_a_running_period_can_be_kept_for_less(): void {
+		$cache = new Cache( 'myplugin_stats', 'myplugin_report_cache_seconds', 60 );
+		$start = $this->slice - 86400;
+		$work  = function (): int {
+			return ++$this->worked;
+		};
+
+		$cache->remember( 'count', $this->period( $start, $this->slice ), [], $work );
+		$cache->remember( 'count', $this->period( $start, $this->slice + 59 ), [], $work );
+
+		$this->assertSame( 1, $this->worked, 'The same minute: one figure.' );
+		$this->assertSame( 60, $this->kept_for() );
+
+		$cache->remember( 'count', $this->period( $start, $this->slice + 60 ), [], $work );
+
+		$this->assertSame( 2, $this->worked, 'The next minute: worked out again.' );
+	}
+
+	public function test_a_shorter_lifetime_leaves_an_ended_period_a_day(): void {
+		( new Cache( 'myplugin_stats', '', 60 ) )->remember( 'count', $this->period( time() - 14 * 86400, time() - 7 * 86400 ), [], static fn(): int => 1 );
+
+		$this->assertSame( 86400, $this->kept_for() );
+	}
 }
