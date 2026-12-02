@@ -202,10 +202,22 @@ export function updateBreakdown( component, values ) {
 		fill.style.width = ( row.width || 0 ) + '%';
 		track.append( fill );
 
+		// The share over the end of the bar, on hover.
+		const share = make(
+			'span',
+			'reports-breakdown-share',
+			row.share || ''
+		);
+
+		share.style.setProperty(
+			'--reports-share-at',
+			( row.width || 0 ) + '%'
+		);
+
 		item.append(
 			label,
 			track,
-			make( 'span', 'reports-breakdown-share', row.share || '' ),
+			share,
 			make( 'span', 'reports-breakdown-value', row.formatted_value || '' )
 		);
 

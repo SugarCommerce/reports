@@ -250,10 +250,10 @@ describe( 'a breakdown', () => {
 
 		expect( rows ).toHaveLength( 2 );
 		expect( rows[ 0 ].outerHTML ).toBe(
-			'<li class="reports-breakdown-row"><span class="reports-breakdown-label"><img class="reports-row-icon" src="https://example.test/jp.svg" width="16" height="16" alt="" loading="lazy" decoding="async"><a href="/jp?a=1&amp;b=2">Japan</a></span><span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width: 75.5%;"></span></span><span class="reports-breakdown-share">13.6%</span><span class="reports-breakdown-value">$140.64</span></li>'
+			'<li class="reports-breakdown-row"><span class="reports-breakdown-label"><img class="reports-row-icon" src="https://example.test/jp.svg" width="16" height="16" alt="" loading="lazy" decoding="async"><a href="/jp?a=1&amp;b=2">Japan</a></span><span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width: 75.5%;"></span></span><span class="reports-breakdown-share" style="--reports-share-at: 75.5%;">13.6%</span><span class="reports-breakdown-value">$140.64</span></li>'
 		);
 		expect( rows[ 1 ].outerHTML ).toBe(
-			'<li class="reports-breakdown-row"><span class="reports-breakdown-label">&lt;b&gt;Plain&lt;/b&gt;</span><span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width: 0%;"></span></span><span class="reports-breakdown-share"></span><span class="reports-breakdown-value"></span></li>'
+			'<li class="reports-breakdown-row"><span class="reports-breakdown-label">&lt;b&gt;Plain&lt;/b&gt;</span><span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width: 0%;"></span></span><span class="reports-breakdown-share" style="--reports-share-at: 0%;"></span><span class="reports-breakdown-value"></span></li>'
 		);
 		expect(
 			document.querySelector( '.reports-breakdown-empty' ).hidden

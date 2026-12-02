@@ -285,10 +285,11 @@ trait ProgressRenderer {
 
 			printf(
 				'<li class="reports-breakdown-row">' .
-				'<span class="reports-breakdown-label">%s%s</span>' .
-				'<span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width:%s%%%s"></span></span>' .
-				'<span class="reports-breakdown-share">%s</span>' .
-				'<span class="reports-breakdown-value">%s</span></li>',
+				'<span class="reports-breakdown-label">%1$s%2$s</span>' .
+				'<span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width:%3$s%%%4$s"></span></span>' .
+				// The share over the end of the bar, on hover.
+				'<span class="reports-breakdown-share" style="--reports-share-at:%3$s%%">%5$s</span>' .
+				'<span class="reports-breakdown-value">%6$s</span></li>',
 				// Escaped where it is built, and empty for a row without one.
 				Pictures::row( $row, $size ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				// A row with somewhere to go is a link to it: the name of a

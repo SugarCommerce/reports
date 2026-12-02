@@ -1569,7 +1569,7 @@
        The columns are the list's and every row takes them (subgrid), so
        the bars start and end at one place down the card and the figures
        line up, however long each one is. */
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
     column-gap: 12px;
     margin: 0;
     padding: 0;
@@ -1578,6 +1578,7 @@
 
 .reports-breakdown-row {
     display: grid;
+    position: relative;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: center;
@@ -1591,6 +1592,9 @@
 }
 
 .reports-breakdown-label {
+    /* Each part in its own column, so the share can sit over the bar's. */
+    grid-column: 1;
+    grid-row: 1;
     overflow: hidden;
     color: #1d2327;
     font-size: 13px;
@@ -1672,6 +1676,8 @@ svg.reports-row-thumb {
 }
 
 .reports-breakdown-track {
+    grid-column: 2;
+    grid-row: 1;
     overflow: hidden;
     height: 6px;
     background: #f0f0f2;
@@ -1686,25 +1692,50 @@ svg.reports-row-thumb {
     border-radius: 999px;
 }
 
+/* The share is the bar's to say: over the end of the filled part while the
+   row is hovered or has focus, the figure alone at the end of the row.
+   Still in the row for a screen reader, which reads it with the figure.
+   Where the card is too narrow for a bar it is back in brackets after the
+   figure (below). */
 .reports-breakdown-share {
-    order: 4;
-    margin-left: -7px;
-    color: #8a8d93;
-    font-size: 12.5px;
+    z-index: 2;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    margin-left: var(--reports-share-at, 50%);
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    text-align: left;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 14px));
+    transition: opacity .12s;
 }
 
-.reports-breakdown-share:not(:empty)::before {
-    content: "(";
+.reports-breakdown-share:empty {
+    display: none;
 }
 
-.reports-breakdown-share:not(:empty)::after {
-    content: ")";
+.reports-breakdown-row:is(:hover, :focus-within) .reports-breakdown-share {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reports-breakdown-share {
+        transition: none;
+    }
 }
 
 .reports-breakdown-value {
-    order: 3;
+    grid-column: 3;
+    grid-row: 1;
     min-width: 0;
     color: #1f2124;
     font-size: 13px;
@@ -2479,5 +2510,30 @@ svg.reports-row-thumb {
 
     .reports-breakdown-track {
         display: none;
+    }
+
+    /* No bar to stand over: the share in brackets after the figure. */
+    .reports-breakdown-share {
+        grid-column: 3;
+        justify-self: start;
+        margin-left: 4px;
+        padding: 0;
+        background: none;
+        color: #8a8d93;
+        font-weight: 400;
+        opacity: 1;
+        transform: none;
+    }
+
+    .reports-breakdown-value {
+        grid-column: 2;
+    }
+
+    .reports-breakdown-share::before {
+        content: "(";
+    }
+
+    .reports-breakdown-share::after {
+        content: ")";
     }
 }
