@@ -114,6 +114,30 @@ final class PicturesTest extends TestCase {
 	}
 
 	/**
+	 * A breakdown's footnote is a line under its list, escaped; one with
+	 * none has no line.
+	 */
+	public function test_a_breakdown_can_have_a_footnote(): void {
+		$with = $this->report()->capture(
+			'render_breakdown',
+			'collections',
+			[
+				'footnote'      => 'A product in <two> collections counts in each.',
+				'data_callback' => static fn(): array => [ 'rows' => [ [ 'label' => 'Keys', 'value' => 2 ] ] ],
+			]
+		);
+
+		$without = $this->report()->capture(
+			'render_breakdown',
+			'collections',
+			[ 'data_callback' => static fn(): array => [ 'rows' => [] ] ]
+		);
+
+		$this->assertStringContainsString( '<p class="reports-breakdown-footnote">A product in &lt;two&gt; collections counts in each.</p>', $with );
+		$this->assertStringNotContainsString( 'reports-breakdown-footnote', $without );
+	}
+
+	/**
 	 * Without a size, a picture is the 16px it always was; a size is kept
 	 * between 12 and 48.
 	 */

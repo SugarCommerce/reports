@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Format;
 
 /**
@@ -102,6 +103,8 @@ trait ChartRenderer {
             <?php endif; ?>
 
             <div class="reports-chart-container" style="height: <?php echo esc_attr( (string) $height ); ?>px;">
+                <?php // Shown over the faint grid when there is nothing to chart, above the sentence the script puts there. ?>
+                <?php echo EmptyState::figure( $component, EmptyState::CHART_ICON ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
                 <canvas id="chart-<?php echo esc_attr( $component_id ); ?>"
                         class="reports-chart-canvas"
                         data-chart-id="<?php echo esc_attr( $component_id ); ?>"

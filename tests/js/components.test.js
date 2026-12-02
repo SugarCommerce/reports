@@ -206,6 +206,28 @@ describe( "a row's icon", () => {
 } );
 
 describe( 'a breakdown', () => {
+	test( 'its footnote goes with its rows', () => {
+		document.body.innerHTML =
+			'<div id="c"><ul class="reports-breakdown"></ul><p class="reports-breakdown-empty" hidden>None.</p><p class="reports-breakdown-footnote">Counted twice.</p></div>';
+
+		const footnote = document.querySelector(
+			'.reports-breakdown-footnote'
+		);
+
+		updateBreakdown( document.querySelector( '#c' ), { rows: [] } );
+
+		expect( footnote.hidden ).toBe( true );
+		expect(
+			document.querySelector( '.reports-breakdown-empty' ).hidden
+		).toBe( false );
+
+		updateBreakdown( document.querySelector( '#c' ), {
+			rows: [ { label: 'Keys', formatted_value: '1' } ],
+		} );
+
+		expect( footnote.hidden ).toBe( false );
+	} );
+
 	test( 'its rows, each with its icon, link, bar, share and figure', () => {
 		document.body.innerHTML =
 			'<div id="c"><ul class="reports-breakdown"><li>old</li></ul><p class="reports-breakdown-empty">None.</p></div>';

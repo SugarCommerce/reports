@@ -12,7 +12,7 @@ import { createCharts } from './charts/charts';
 import { updateComponents } from './components';
 import { bindDatePicker } from './date-picker';
 import { bindExports } from './exports';
-import { bindFilters, markAutoForms } from './filters';
+import { bindFilters, markAutoForms, sizeFilters } from './filters';
 import { repositionNotices, revealCurrentSection } from './page';
 import { createRefresh } from './refresh';
 import { bindScreenOptions } from './screen-options';
@@ -71,6 +71,7 @@ export function initReports(
 	bindDatePicker( root, { href, navigate } );
 	markAutoForms( root );
 	bindFilters( root );
+	sizeFilters( root );
 	bindSorting( root );
 	bindPaging( root, t );
 	bindExports( root, { rest, url, preset, href, navigate, t } );

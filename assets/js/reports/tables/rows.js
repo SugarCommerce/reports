@@ -7,7 +7,7 @@
  * order.
  */
 
-import { all, make, one } from '../../lib/dom';
+import { all, make, nodes, one } from '../../lib/dom';
 import { data, setData } from '../../lib/data';
 import { applyPagination } from './paging';
 
@@ -246,6 +246,12 @@ export function updateTable( wrapper, config, values, t ) {
 			'',
 			( config && config.emptyMessage ) || t( 'noData' )
 		);
+
+		// The picture over an empty card arrives drawn, as a row's icon
+		// does: built and escaped by the server (EmptyState).
+		if ( config && config.emptyFigure ) {
+			only.prepend( ...nodes( config.emptyFigure ) );
+		}
 
 		only.setAttribute(
 			'colspan',

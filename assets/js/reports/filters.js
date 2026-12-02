@@ -59,3 +59,50 @@ export function bindFilters( root ) {
 		}
 	} );
 }
+
+/**
+ * Size each searchable control in the filter bar to what it says, for a
+ * browser without `field-sizing`.
+ *
+ * The stylesheet asks for the input to be as wide as its text or its
+ * placeholder; where that is not understood the input falls back to its
+ * `size`, so that is set to the longer of the two, in characters, and set
+ * again as the text changes. The cap and the floor are the stylesheet's.
+ *
+ * @param {Document|Element} root     The page.
+ * @param {Function=}        supports CSS.supports, or a stand-in.
+ */
+export function sizeFilters( root, supports ) {
+	const test =
+		supports ||
+		( window.CSS && window.CSS.supports
+			? window.CSS.supports.bind( window.CSS )
+			: () => false );
+
+	if ( test( 'field-sizing', 'content' ) ) {
+		return;
+	}
+
+	const size = ( input ) => {
+		input.size = Math.max(
+			1,
+			String( input.value || '' ).length,
+			String( input.placeholder || '' ).length
+		);
+	};
+
+	const inputs = () =>
+		all( '.reports-controls-bar .field-kit__combobox-input', root );
+
+	// The kit builds its controls when the page is ready, and this may run
+	// first: once now and once after.
+	inputs().forEach( size );
+	window.setTimeout( () => inputs().forEach( size ), 0 );
+
+	on(
+		root,
+		'input',
+		'.reports-controls-bar .field-kit__combobox-input',
+		( event, input ) => size( input )
+	);
+}

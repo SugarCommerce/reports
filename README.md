@@ -406,6 +406,16 @@ draws nothing.
   before the labels, where they make a column.
 * A table column's `thumbnail` names the row key holding a thumbnail (a URL
   or a `set:name` placeholder) to draw at 24px before that cell.
+* A breakdown's `footnote` is a short line under its list, for how to read
+  it: what is counted twice, what is left out. It is hidden while the list
+  is empty.
+* A breakdown's, stat list's, table's or chart's `empty_icon` is the icon
+  drawn in a soft circle over its `empty_message` when the period has
+  nothing in it -- a cube for products, a globe for countries. Without one
+  a list has `heroicons-outline:inbox` and a chart
+  `heroicons-outline:chart-bar` (`EmptyState`), centred over its faint grid.
+* The filter bar's searchable controls are each as wide as what they say,
+  between a floor and a cap, and a full line with an ellipsis on a phone.
 
 Every picture is decorative (`alt=""`), has its width and height stated so
 nothing moves when it loads, and is loaded lazily.
@@ -418,6 +428,19 @@ nothing moves when it loads, and is loaded lazily.
 		'rows' => [
 			[ 'label' => 'Keys', 'value' => 4900, 'thumbnail' => 'https://example.com/keys.jpg' ],
 			[ 'label' => 'Drums', 'value' => 2900, 'thumbnail' => 'heroicons-outline:cube' ],
+		],
+	],
+],
+'collections'  => [
+	'type'          => 'breakdown',
+	'footnote'      => 'A product in several collections counts in each.',
+	'data_callback' => static fn(): array => [
+		'rows' => [
+			[
+				'label'  => 'Drum kits',
+				'value'  => 4900,
+				'url'    => admin_url( 'admin.php?page=my-collections&s=Drum+kits' ),
+			],
 		],
 	],
 ],
@@ -592,7 +615,9 @@ again and fails when the result differs from what was committed.
   `src/Traits/RestApi/` (routes, permissions, component data, exports,
   preferences).
 * `src/Registry.php`, `Datasets.php` (series for charts), `Format.php`,
-  `Cache.php` (figures kept for a while), and
+  `Pictures.php` (a row's picture, drawn for the page and the refresh
+  alike), `EmptyState.php` (the icon over an empty card), `Cache.php`
+  (figures kept for a while), and
   `src/Utils/Runtime.php` (hook, handle and route names).
 * `src/` is PHP only. The script's sources are in `assets/js/`, built to
   `assets/build/`; the styles are in `assets/css/`.

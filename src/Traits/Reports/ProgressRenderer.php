@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Pictures;
 
@@ -201,6 +202,10 @@ trait ProgressRenderer {
 		$width = $this->get_width_class( (string) ( $component['width'] ?? 'full' ) );
 		$rows  = (array) ( $this->component_data( $component )['rows'] ?? [] );
 
+		// Rows written into the configuration are rows too, as the list
+		// draws them: what is empty, and what is under it, follows them.
+		$rows = [] === $rows ? (array) ( $component['rows'] ?? [] ) : $rows;
+
 		?>
 		<div class="reports-breakdown-wrapper <?php echo esc_attr( $width . ' ' . ( $component['class'] ?? '' ) ); ?>"
 			data-component-id="<?php echo esc_attr( $component_id ); ?>"
@@ -215,8 +220,20 @@ trait ProgressRenderer {
 			</ul>
 
 			<p class="reports-breakdown-empty"<?php echo [] === $rows ? '' : ' hidden'; ?>>
-				<?php echo esc_html( (string) ( $component['empty_message'] ?? __( 'No data available', 'sugarcommerce' ) ) ); ?>
+				<?php echo EmptyState::html( (string) ( $component['empty_message'] ?? __( 'No data available', 'sugarcommerce' ) ), $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
 			</p>
+			<?php
+			// A line under the list saying how to read it -- what is counted
+			// twice, what is left out. Words the component was configured
+			// with, not the data's, so a refresh leaves them as they are; and
+			// there is nothing to read under an empty list, so it goes with
+			// the rows.
+			$footnote = trim( (string) ( $component['footnote'] ?? '' ) );
+
+			if ( '' !== $footnote ) :
+				?>
+				<p class="reports-breakdown-footnote"<?php echo [] === $rows ? ' hidden' : ''; ?>><?php echo esc_html( $footnote ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -319,7 +336,7 @@ trait ProgressRenderer {
 
 			<?php // A title over nothing is an empty card: said, as a breakdown says it. ?>
 			<p class="reports-empty"<?php echo [] === $rows && [] === (array) ( $component['rows'] ?? [] ) ? '' : ' hidden'; ?>>
-				<?php echo esc_html( (string) ( $component['empty_message'] ?? __( 'No data available', 'sugarcommerce' ) ) ); ?>
+				<?php echo EmptyState::html( (string) ( $component['empty_message'] ?? __( 'No data available', 'sugarcommerce' ) ), $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
 			</p>
 		</div>
 		<?php

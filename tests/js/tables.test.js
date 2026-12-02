@@ -458,6 +458,23 @@ describe( 'rows drawn again', () => {
 		expect( document.querySelector( 'tbody' ).innerHTML ).toBe(
 			'<tr class="reports-table-empty-row"><td colspan="1">No data available</td></tr>'
 		);
+
+		// With the picture the page was drawn with, over the sentence.
+		updateTable(
+			wrapper(),
+			{
+				columns: [ 'a' ],
+				emptyMessage: 'Nothing sold.',
+				emptyFigure:
+					'<span class="reports-empty-figure" aria-hidden="true"><svg></svg></span>',
+			},
+			{ rows: [] },
+			t
+		);
+
+		expect( document.querySelector( 'tbody' ).innerHTML ).toBe(
+			'<tr class="reports-table-empty-row"><td colspan="1"><span class="reports-empty-figure" aria-hidden="true"><svg></svg></span>Nothing sold.</td></tr>'
+		);
 	} );
 
 	test( 'row actions: links from the unformatted row', () => {

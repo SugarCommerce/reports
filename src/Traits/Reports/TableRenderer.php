@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Pictures;
 
 /**
@@ -81,6 +82,7 @@ trait TableRenderer {
 			'columns'      => $js_columns,
 			'rowActions'   => $js_row_actions,
 			'emptyMessage' => $empty_message,
+			'emptyFigure'  => EmptyState::figure( $component ),
 			'paginated'    => $is_paginated,
 			'perPage'      => $per_page,
         ];
@@ -106,6 +108,7 @@ trait TableRenderer {
 
                 <?php if ( empty( $rows ) ) : ?>
                     <div class="reports-table-empty">
+                        <?php echo EmptyState::figure( $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
                         <p><?php echo esc_html( $empty_message ); ?></p>
                     </div>
                 <?php else : ?>

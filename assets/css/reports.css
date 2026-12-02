@@ -1719,6 +1719,14 @@ svg.reports-row-thumb {
     font-size: 13px;
 }
 
+/* A line under a breakdown saying how to read it. */
+.reports-breakdown-footnote {
+    margin: 10px 0 0;
+    color: #646970;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 /* --- Stat list --- */
 
 .reports-stat-list {
@@ -1737,18 +1745,24 @@ svg.reports-row-thumb {
     border-top: 1px solid #f0f0f1;
 }
 
+/* The label and the figure share the row. On a narrow card the figure
+   keeps its width, up to most of the row, and the label goes onto a second
+   line, rather than the figure being left a column so thin that "72.3%"
+   breaks between its digits. A longer figure wraps at its spaces, and a
+   word is broken only when it is longer than that. */
 .reports-stat-row dt {
-    flex: none;
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
-    white-space: nowrap;
     color: #646970;
     font-size: 13px;
 }
 
 .reports-stat-row dd {
-    min-width: 0;
+    flex: 0 0 auto;
+    max-width: 60%;
     margin: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: right;
     color: #1d2327;
     font-size: 14px;
@@ -1887,6 +1901,41 @@ svg.reports-row-thumb {
     min-width: 11rem;
 }
 
+/* Each control in the bar is as wide as what it says -- "All countries",
+   "GBP — British Pound (£)", a product's name -- and not one width for all
+   of them, which cut the longer ones off. The input sizes to its text and
+   its placeholder (field-sizing; filters.js sets a `size` for a browser
+   without it), the wrapper to the input, so the clear button stays inside
+   the box; a floor keeps a short one a target, and a cap keeps a long name
+   from taking the bar. On a phone each takes the whole line and a name too
+   long for it ends in an ellipsis. */
+.reports-controls-bar .reports-filter-field .field-kit__combobox {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+}
+
+.reports-controls-bar .reports-filter-field .field-kit__combobox-input {
+    field-sizing: content;
+    width: auto;
+    min-width: 10rem;
+    max-width: 26rem;
+    text-overflow: ellipsis;
+}
+
+/* After the rule above, so it wins: on a phone each takes the line. */
+@media screen and (max-width: 782px) {
+    .reports-controls-bar .reports-filter-field .field-kit__combobox,
+    .reports-controls-bar .reports-filter-field .field-kit__combobox-input {
+        width: 100%;
+        max-width: none;
+    }
+
+    .reports-controls-bar .reports-filter-field .field-kit__combobox-input {
+        field-sizing: fixed;
+    }
+}
+
 /* ==========================================================================
    The screen, as somewhere to read how the shop is doing
    ========================================================================== */
@@ -1985,7 +2034,9 @@ svg.reports-row-thumb {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 24px;
+
+    /* Under the icon, which sits just above the middle. */
+    padding: 52px 24px 0;
     font-size: 13.5px;
     color: #5c5f66;
     text-align: center;
@@ -2000,6 +2051,59 @@ svg.reports-row-thumb {
     font-size: 13.5px;
     color: #5c5f66;
     text-align: center;
+}
+
+/* An empty card: a quiet icon in a soft circle over the sentence, with room
+   around both (EmptyState). The same in every kind of card, and over the
+   chart's faint grid. */
+.reports-breakdown-empty:not([hidden]),
+.reports-stat-list-wrapper .reports-empty:not([hidden]),
+.reports-table-wrapper .reports-table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 30px 16px;
+}
+
+.reports-table-empty-row td {
+    padding: 30px 16px;
+    text-align: center;
+}
+
+.reports-table-empty-row .reports-empty-figure {
+    margin: 0 auto 10px;
+}
+
+.reports-table-wrapper .reports-table-empty p {
+    margin: 0;
+}
+
+.reports-empty-figure {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e3e3e6;
+    color: #8c8f94;
+}
+
+/* Only over a chart with nothing in it. */
+.reports-chart-container > .reports-empty-figure {
+    display: none;
+}
+
+.reports-chart-container--empty > .reports-empty-figure {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    display: inline-flex;
+    transform: translate(-50%, calc(-100% + 2px));
 }
 
 /* ==========================================================================
@@ -2034,8 +2138,14 @@ svg.reports-row-thumb {
 
 /* Lists ------------------------------------------------------------------- */
 
-.reports-breakdown-wrapper {
+/* A stat list beside a breakdown is the same card: the same inset and so
+   its title on the same line. */
+.reports-breakdown-wrapper,
+.reports-stat-list-wrapper {
     padding: 22px 24px 18px;
+}
+
+.reports-breakdown-wrapper {
 
     /* Its rows are laid out against this card's width; see "Ranked rows in
        a narrow card". */
@@ -2053,7 +2163,14 @@ svg.reports-row-thumb {
 
 .reports-table-wrapper {
     background: #fff;
-    padding: 20px 20px 8px;
+
+    /* The inset a breakdown and a stat list have, so cards side by side
+       have their titles on one line and one edge. */
+    padding: 22px 24px 8px;
+}
+
+.reports-table-title {
+    margin: 0;
 }
 
 .reports-table-header {
@@ -2071,7 +2188,7 @@ svg.reports-row-thumb {
 
 /* The card's padding is the table's margin; rows run edge to edge inside it. */
 .reports-table-container {
-    margin: 0 -20px;
+    margin: 0 -24px;
     overflow-x: auto;
 }
 
@@ -2149,12 +2266,12 @@ svg.reports-row-thumb {
 
 .reports-table th:first-child,
 .reports-table td:first-child {
-    padding-left: 20px;
+    padding-left: 24px;
 }
 
 .reports-table th:last-child,
 .reports-table td:last-child {
-    padding-right: 20px;
+    padding-right: 24px;
 }
 
 .reports-table td:first-child {
@@ -2192,7 +2309,7 @@ svg.reports-row-thumb {
     justify-content: space-between;
     align-items: center;
     margin: 0;
-    padding: 12px 20px;
+    padding: 12px 24px;
     border-top: 1px solid #f1f1f3;
 }
 
@@ -2315,18 +2432,18 @@ svg.reports-row-thumb {
     margin-top: auto;
 }
 
-/* A table with nothing in it says so in a line, where its first row would
-   be. The container runs edge to edge for the rows' sake, so a tinted,
-   centred panel here became a grey band across the whole card -- a lot of
-   emphasis for "nothing to show". */
+/* An empty table is the same empty card as an empty list: the icon in its
+   circle over the sentence, in a soft box. The container runs edge to edge
+   for the rows' sake, so the box is inset from it -- a band across the
+   whole card was a lot of emphasis for "nothing to show". */
 .reports-table-container .reports-table-empty {
-    margin: 0;
-    padding: 2px 20px 14px;
-    border-radius: 0;
-    background: none;
-    font-size: 13px;
-    color: #8a8d93;
-    text-align: left;
+    margin: 0 24px 16px;
+    padding: 30px 16px;
+    border-radius: 8px;
+    background: #f6f6f7;
+    font-size: 13.5px;
+    color: #5c5f66;
+    text-align: center;
 }
 
 .reports-table-container .reports-table-empty p {

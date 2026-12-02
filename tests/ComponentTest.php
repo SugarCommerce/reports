@@ -210,7 +210,7 @@ final class ComponentTest extends TestCase {
 			]
 		);
 
-		$this->assertMatchesRegularExpression( '#<p class="reports-empty">\s*No orders in this period\.\s*</p>#', $empty );
+		$this->assertMatchesRegularExpression( '#<p class="reports-empty">\s*<span class="reports-empty-figure" aria-hidden="true"><svg[^>]*>.*?</svg></span><span class="reports-empty-words">No orders in this period\.</span>\s*</p>#s', $empty );
 
 		$full = $this->renderer()->draw(
 			'glance',

@@ -176,6 +176,11 @@ export function updateBreakdown( component, values ) {
 		empty.hidden = rows.length > 0;
 	} );
 
+	// The footnote says how to read the rows, and goes with them.
+	all( '.reports-breakdown-footnote', component ).forEach( ( footnote ) => {
+		footnote.hidden = rows.length === 0;
+	} );
+
 	rows.forEach( ( row ) => {
 		const item = make( 'li', 'reports-breakdown-row' );
 		const label = make( 'span', 'reports-breakdown-label' );

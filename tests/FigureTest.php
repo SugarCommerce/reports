@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Tests;
 
+use SugarCommerce\Reports\EmptyState;
+use SugarCommerce\Reports\Format;
+
 use SugarCommerce\Reports\Traits\Reports\ComponentRenderer;
 use PHPUnit\Framework\TestCase;
 
@@ -224,8 +227,46 @@ final class FigureTest extends TestCase {
 			]
 		);
 
-		$this->assertStringContainsString( 'reports-breakdown-empty', $html );
-		$this->assertStringNotContainsString( 'hidden', $html );
+		$this->assertStringContainsString( '<p class="reports-breakdown-empty">', $html );
+		$this->assertStringContainsString( '<span class="reports-empty-words">No data available</span>', $html );
+	}
+
+	/**
+	 * An empty card has the icon of what it counts in a circle over its
+	 * sentence -- its own `empty_icon`, or an inbox -- and a footnote goes
+	 * with the rows: none to read under nothing.
+	 */
+	public function test_an_empty_card_has_its_icon_and_no_footnote(): void {
+		$cube = Format::icon( 'heroicons-outline:cube', [ 'size' => EmptyState::SIZE ] );
+
+		$empty = $this->draw(
+			[
+				'type'       => 'breakdown',
+				'title'      => 'Top products',
+				'empty_icon' => 'heroicons-outline:cube',
+				'footnote'   => 'Counted twice.',
+				'rows'       => [],
+			]
+		);
+
+		$this->assertStringContainsString( '<span class="reports-empty-figure" aria-hidden="true">' . $cube . '</span>', $empty );
+		$this->assertStringContainsString( '<p class="reports-breakdown-footnote" hidden>Counted twice.</p>', $empty );
+
+		$full = $this->draw(
+			[
+				'type'     => 'breakdown',
+				'title'    => 'Top products',
+				'footnote' => 'Counted twice.',
+				'rows'     => [ [ 'label' => 'Keys', 'value' => 1 ] ],
+			]
+		);
+
+		$this->assertStringContainsString( '<p class="reports-breakdown-footnote">Counted twice.</p>', $full );
+
+		$this->assertStringContainsString( Format::icon( EmptyState::ICON, [ 'size' => EmptyState::SIZE ] ), EmptyState::figure( [] ) );
+		$this->assertStringContainsString( Format::icon( EmptyState::ICON, [ 'size' => EmptyState::SIZE ] ), EmptyState::figure( [ 'empty_icon' => 'heroicons-outline:no-such' ] ), 'A typo is the inbox.' );
+		$this->assertStringContainsString( Format::icon( EmptyState::CHART_ICON, [ 'size' => EmptyState::SIZE ] ), EmptyState::figure( [], EmptyState::CHART_ICON ) );
+		$this->assertSame( '<span class="reports-empty-figure" aria-hidden="true">' . $cube . '</span><span class="reports-empty-words">&lt;b&gt;None&lt;/b&gt;</span>', EmptyState::html( '<b>None</b>', [ 'empty_icon' => 'heroicons-outline:cube' ] ) );
 	}
 
 	/**
