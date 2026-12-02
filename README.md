@@ -206,6 +206,12 @@ range and the component -- or whatever its `render_callback` prints.
 script fills in later. A component with `ajax_refresh` false is left out of
 the in-place refresh.
 
+A breakdown, a map, a ring or a waterfall takes `hide_when_empty` too: a
+period whose callback answers no rows draws the card `hidden`, and a
+refresh carries `hidden` (true or false) so the card comes back when a
+period has something -- "By gateway" on a shop that used one gateway that
+month says nothing rather than a ring of one part.
+
 ## Maps, rings, waterfalls and tile trends
 
 Four shapes, each drawn whole on the server (`Drawn`) for the page and a
@@ -263,7 +269,8 @@ refresh alike, so the script only shows tooltips.
   countries, public domain, Equal Earth projection, about 80KB -- fetched
   through `wp.apiFetch` only when a map is on the page, once.
 * A **ring** is for two to six parts of one whole; past six the smallest
-  fold into `other_label` ("Other"). The parts take `colors` -- by default
+  fold into `other_label` ("Other"). A part with a `url` names itself in
+  the legend as a link to it. The parts take `colors` -- by default
   `Ring::COLOURS`, the admin's blue then a categorical order validated for
   colour-blind separation -- in a fixed order, and the legend beside it
   names each with its figure and share. Its middle is the whole, shortened.

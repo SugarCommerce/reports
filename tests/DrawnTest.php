@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Tests;
 
 use PHPUnit\Framework\TestCase;
+use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Map;
 use SugarCommerce\Reports\Registry;
@@ -625,6 +626,136 @@ final class DrawnTest extends TestCase {
 		$this->assertStringContainsString( 'title="£667,007.35"', $tile );
 		$this->assertStringContainsString( '>£667k</span>', $tile );
 		$this->assertStringContainsString( 'reports-tile-trend--line', $tile );
+	}
+
+	/**
+	 * With `hide_when_empty`, a ring or a breakdown with nothing in its
+	 * period is drawn hidden, and its refresh says whether to hide it; a
+	 * ring's part with a `url` names it as a link.
+	 */
+	public function test_a_list_with_nothing_hides_itself_and_a_part_can_link(): void {
+		$rows = [ 'rows' => [] ];
+
+		new Reports(
+			'hiding',
+			[
+				'tabs'       => [ 'main' => [ 'label' => 'Main' ] ],
+				'components' => [
+					'empty' => [
+						'type'            => 'ring',
+						'tab'             => 'main',
+						'hide_when_empty' => true,
+						'data_callback'   => static function () use ( &$rows ): array {
+							return $rows;
+						},
+					],
+					'kept'  => [
+						'type'          => 'ring',
+						'tab'           => 'main',
+						'data_callback' => static fn(): array => [ 'rows' => [] ],
+					],
+				],
+			]
+		);
+
+		$request = new WP_REST_Request( 'GET', '/' );
+		$request->set_param( 'report_id', 'hiding' );
+		$request->set_param( 'tab', 'main' );
+
+		$read = static function () use ( $request ): array {
+			$response = RestApi::get_all_components_data( $request );
+
+			return ( is_array( $response ) ? $response : $response->get_data() )['components'];
+		};
+
+		$this->assertTrue( $read()['empty']['hidden'] );
+		$this->assertArrayNotHasKey( 'hidden', $read()['kept'] );
+
+		$rows = [
+			'rows' => [
+				[
+					'label' => 'Stripe',
+					'value' => 3,
+					'url'   => 'https://example.com/gateways',
+				],
+				[
+					'label' => 'PayPal',
+					'value' => 1,
+				],
+			],
+		];
+
+		$this->assertFalse( $read()['empty']['hidden'] );
+		$this->assertStringContainsString( '<a href="https://example.com/gateways">Stripe</a>', Ring::body( $rows, [] ) );
+		$this->assertStringContainsString( '<span class="reports-ring-label">PayPal', Ring::body( $rows, [] ) );
+
+		$this->assertTrue( EmptyState::nothing( [ 'rows' => [] ] ) );
+		$this->assertTrue( EmptyState::nothing( [] ) );
+		$this->assertFalse( EmptyState::nothing( $rows ) );
+	}
+
+	/**
+	 * On the page, a list that hides itself with nothing in it is hidden;
+	 * with something, or without the flag, it is not.
+	 */
+	public function test_the_page_hides_an_empty_list_that_asks(): void {
+		$renderer = new class() {
+			use \SugarCommerce\Reports\Traits\Reports\ComponentRenderer;
+
+			/**
+			 * @var array<string, mixed>
+			 */
+			protected array $date_range = [
+				'start'  => '2026-08-01',
+				'end'    => '2026-08-31',
+				'preset' => 'this_month',
+			];
+
+			/**
+			 * @var array<string, mixed>
+			 */
+			protected array $config = [];
+
+			/**
+			 * The period label.
+			 *
+			 * @return string
+			 */
+			protected function get_period_label(): string {
+				return 'This month';
+			}
+
+			/**
+			 * Render one and hand back what it printed.
+			 *
+			 * @param string               $id        Component id.
+			 * @param array<string, mixed> $component Its configuration.
+			 *
+			 * @return string
+			 */
+			public function draw( string $id, array $component ): string {
+				ob_start();
+				$this->render_component( $id, $component );
+
+				return (string) ob_get_clean();
+			}
+		};
+
+		$some = static fn(): array => [
+			'rows' => [
+				[
+					'label' => 'A',
+					'value' => 1,
+				],
+			],
+		];
+		$none = static fn(): array => [ 'rows' => [] ];
+
+		foreach ( [ 'ring', 'breakdown' ] as $type ) {
+			$this->assertMatchesRegularExpression( '/data-component-type="' . $type . '"\s*hidden>/', $renderer->draw( 'x', [ 'type' => $type, 'hide_when_empty' => true, 'data_callback' => $none ] ) );
+			$this->assertDoesNotMatchRegularExpression( '/data-component-type="' . $type . '"\s*hidden>/', $renderer->draw( 'x', [ 'type' => $type, 'hide_when_empty' => true, 'data_callback' => $some ] ) );
+			$this->assertDoesNotMatchRegularExpression( '/data-component-type="' . $type . '"\s*hidden>/', $renderer->draw( 'x', [ 'type' => $type, 'data_callback' => $none ] ) );
+		}
 	}
 
 	/**

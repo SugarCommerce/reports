@@ -209,7 +209,7 @@ trait ProgressRenderer {
 		?>
 		<div class="reports-breakdown-wrapper <?php echo esc_attr( $width . ' ' . ( $component['class'] ?? '' ) ); ?>"
 			data-component-id="<?php echo esc_attr( $component_id ); ?>"
-			data-component-type="breakdown">
+			data-component-type="breakdown"<?php echo ! empty( $component['hide_when_empty'] ) && [] === $rows ? ' hidden' : ''; ?>>
 			<?php if ( ! empty( $component['title'] ) ) : ?>
 				<h3 class="reports-breakdown-title"><?php echo esc_html( $component['title'] ); ?></h3>
 			<?php endif; ?>

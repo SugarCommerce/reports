@@ -490,6 +490,38 @@ describe( 'every component a refresh sent', () => {
 		).toBe( 'untouched' );
 	} );
 
+	test( 'a list that hides itself comes and goes with what it has', () => {
+		document.body.innerHTML = `
+			<div class="reports-drawn-wrapper" data-component-id="ring" hidden><div class="reports-drawn"></div></div>
+			<div data-component-id="list"><ul class="reports-breakdown"></ul></div>
+			<div data-component-id="kept"><ul class="reports-breakdown"></ul></div>`;
+
+		const draw = ( values ) =>
+			updateComponents( document, values, {
+				icons: ARROWS,
+				chart: vi.fn(),
+				table: vi.fn(),
+			} );
+		const ring = document.querySelector( '[data-component-id="ring"]' );
+		const list = document.querySelector( '[data-component-id="list"]' );
+		const kept = document.querySelector( '[data-component-id="kept"]' );
+
+		draw( {
+			ring: { type: 'ring', html: '<p>drawn</p>', hidden: false },
+			list: { type: 'breakdown', rows: [], hidden: true },
+			kept: { type: 'breakdown', rows: [] },
+		} );
+
+		expect( ring.hidden ).toBe( false );
+		expect( ring.textContent ).toBe( 'drawn' );
+		expect( list.hidden ).toBe( true );
+		expect( kept.hidden ).toBe( false );
+
+		draw( { ring: { type: 'ring', html: '', hidden: true } } );
+
+		expect( ring.hidden ).toBe( true );
+	} );
+
 	test( 'a type the server names wins over the element', () => {
 		document.body.innerHTML =
 			'<div class="reports-chart-wrapper" data-component-id="x"><div class="reports-tile-value">old</div></div>';

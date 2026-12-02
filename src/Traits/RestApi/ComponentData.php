@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\RestApi;
 
 use SugarCommerce\Reports\Drawn;
+use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Pictures;
 use SugarCommerce\Reports\PreviousPeriod;
@@ -193,6 +194,11 @@ trait ComponentData {
 							'type' => $type,
 							'data' => $raw_data,
 						];
+				}
+				// A list that hides itself with nothing in it is told
+				// whether this period has anything.
+				if ( ! empty( $component['hide_when_empty'] ) && 'tile' !== $type && 'chart' !== $type ) {
+					$components_data[ $component_id ]['hidden'] = EmptyState::nothing( $raw_data );
 				}
 			} catch ( Throwable $e ) {
 				$components_data[ $component_id ] = [

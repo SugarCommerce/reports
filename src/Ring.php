@@ -144,7 +144,11 @@ final class Ring {
 				'<li class="reports-ring-row" data-index="%1$d"><span class="reports-ring-key" style="background:%2$s"></span><span class="reports-ring-label">%3$s%4$s</span><span class="reports-ring-value">%5$s</span><span class="reports-ring-share">%6$s</span></li>',
 				$at,
 				esc_attr( $colour ),
-				esc_html( wp_strip_all_tags( (string) ( $part['label'] ?? '' ) ) ),
+				// A part with somewhere to go names it as a link, as a
+				// breakdown's row does.
+				empty( $part['url'] )
+					? esc_html( wp_strip_all_tags( (string) ( $part['label'] ?? '' ) ) )
+					: sprintf( '<a href="%s">%s</a>', esc_url( (string) $part['url'] ), esc_html( wp_strip_all_tags( (string) ( $part['label'] ?? '' ) ) ) ),
 				'' === $note ? '' : '<span class="reports-ring-note">' . esc_html( $note ) . '</span>',
 				esc_html( $value ),
 				esc_html( $said )

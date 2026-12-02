@@ -3007,3 +3007,9 @@ span.reports-row-sign {
     flex-direction: column;
     justify-content: center;
 }
+
+/* A list that hides itself while its period has nothing in it
+   (`hide_when_empty`): the attribute wins over each card's own display. */
+.reports-components > [hidden] {
+    display: none !important;
+}

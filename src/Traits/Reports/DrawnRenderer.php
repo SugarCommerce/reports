@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\Drawn;
+use SugarCommerce\Reports\EmptyState;
 
 /**
  * The card round a component drawn whole on the server (Drawn): its
@@ -34,14 +35,19 @@ trait DrawnRenderer {
 		$width = $this->get_width_class( (string) ( $component['width'] ?? 'half' ) );
 		$data  = $this->component_data( $component );
 
+		// With `hide_when_empty`, a period with nothing to draw takes no
+		// room: the card is there, hidden, for a refresh that has some.
+		$hidden = ! empty( $component['hide_when_empty'] ) && EmptyState::nothing( $data );
+
 		printf(
-			'<div class="reports-drawn-wrapper reports-%1$s-wrapper %2$s" data-component-id="%3$s" data-component-type="%1$s">%4$s%5$s<div class="reports-drawn">%6$s</div></div>',
+			'<div class="reports-drawn-wrapper reports-%1$s-wrapper %2$s" data-component-id="%3$s" data-component-type="%1$s"%7$s>%4$s%5$s<div class="reports-drawn">%6$s</div></div>',
 			esc_attr( $type ),
 			esc_attr( trim( $width . ' ' . ( $component['class'] ?? '' ) ) ),
 			esc_attr( $component_id ),
 			empty( $component['title'] ) ? '' : '<h3 class="reports-drawn-title">' . esc_html( (string) $component['title'] ) . '</h3>',
 			empty( $component['description'] ) ? '' : '<p class="reports-drawn-description">' . esc_html( (string) $component['description'] ) . '</p>',
-			Drawn::body( $type, $data, $component ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built.
+			Drawn::body( $type, $data, $component ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built.
+			$hidden ? ' hidden' : ''
 		);
 	}
 }

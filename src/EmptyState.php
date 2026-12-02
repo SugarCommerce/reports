@@ -75,4 +75,18 @@ final class EmptyState {
 	public static function html( string $message, array $component, string $fallback = self::ICON ): string {
 		return self::figure( $component, $fallback ) . '<span class="reports-empty-words">' . esc_html( $message ) . '</span>';
 	}
+
+	/**
+	 * Whether what a list's callback answered has no rows: a breakdown, a
+	 * stat list, a table, a map, a ring or a waterfall.
+	 *
+	 * @param mixed $raw What the callback answered.
+	 *
+	 * @return bool
+	 */
+	public static function nothing( mixed $raw ): bool {
+		$raw = (array) $raw;
+
+		return [] === (array) ( $raw['rows'] ?? $raw );
+	}
 }

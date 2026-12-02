@@ -364,6 +364,14 @@ export function updateComponents( root, components, { icons, chart, table } ) {
 		} else if ( typeof values.html === 'string' ) {
 			elements.forEach( ( element ) => updateDrawn( element, values ) );
 		}
+
+		// A list that hides itself while it has nothing (`hide_when_empty`)
+		// comes and goes with the period.
+		if ( typeof values.hidden === 'boolean' ) {
+			elements.forEach( ( element ) => {
+				element.hidden = values.hidden;
+			} );
+		}
 	} );
 }
 
