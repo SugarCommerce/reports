@@ -103,8 +103,8 @@ drawn for two series and not for one, and always for a pie or a doughnut,
 whose legend names the slices (`show_legend`: `auto`, `true` or `false`).
 
 * `value_format` is `currency` (with `currency`, formatted by the browser,
-  which knows a yen has no pence) or `integer`; anything else is a plain
-  number. Chart values are amounts as they are read -- 49.99, not 4999.
+  which knows a yen has no pence), `integer` or `percent` (a share given as
+  a fraction, 0.025, read as 2.5%); anything else is a plain number. Chart values are amounts as they are read -- 49.99, not 4999.
   A tile's money is the other way round: minor units (4999), or a decimal
   amount written with its point (`'49.99'`, as `$wpdb` hands back a DECIMAL
   column), read in the currency's own places, so `'99.00'` yen is ¥99.
@@ -114,6 +114,15 @@ whose legend names the slices (`show_legend`: `auto`, `true` or `false`).
   failed sign-ins, refunds, churn: up is red, down is green, the arrow
   still pointing the way the figure went -- or `neutral`, grey either way.
 * `secondary_axis` is `true` for a count, or `[ 'value_format' => ..., 'label' => ... ]`.
+* `previous_period` is `true`, or `[ 'label' => ..., 'dataset' => 0 ]`: the
+  data callback is asked again for the same span before (filters and all)
+  and that series -- the first unless `dataset` says -- is drawn behind its
+  own as a faint dashed line on the same axis, with a legend entry
+  ("Previous period"). Buckets are matched by place; the range the callback
+  is handed for it carries `previous_of` (this period's `start` and `end`),
+  so a callback can cut it at this period's bounds moved back. All time has no
+  previous period and gets no line. A chart whose own series are empty
+  still says it is empty.
 * `headline` and `caption` are values or callables handed the range and the
   component. A caption replaces `description` when it has something to say.
 * `chart_type` may be `auto`: bars for up to `bars_max` buckets (12), a line
@@ -398,7 +407,8 @@ draws nothing.
   -- cropped to a square with rounded corners, and drawn in place of its
   `icon`. A `set:name` there is the placeholder for a thing with no picture:
   that icon on a grey tile the same size, so every row has a picture and
-  the names line up.
+  the names line up. `[ 'sign' => '%' ]` there is a sign on that tile --
+  a discount's "%" or "£".
 * A breakdown's or stat list's `icon_size` is how big its row pictures are,
   in pixels: 16 unless it says, 12 to 48.
 * A stat list's `icon_before` is `value` (the default) or `label`: a list
@@ -406,7 +416,7 @@ draws nothing.
   before the labels, where they make a column.
 * A table column's `thumbnail` names the row key holding a thumbnail (a URL
   or a `set:name` placeholder) to draw at 24px before that cell.
-* A breakdown's `footnote` is a short line under its list, for how to read
+* A breakdown's or stat list's `footnote` is a short line under its list, for how to read
   it: what is counted twice, what is left out. It is hidden while the list
   is empty.
 * A breakdown's, stat list's, table's or chart's `empty_icon` is the icon

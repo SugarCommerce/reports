@@ -14,6 +14,7 @@ namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Reports\PreviousPeriod;
 
 /**
  * The canvas a chart is drawn into, and the options it is drawn with.
@@ -50,6 +51,9 @@ trait ChartRenderer {
         // Get data if callback exists
         if ( ! empty( $component['data_callback'] ) && is_callable( $component['data_callback'] ) ) {
             $data = (array) call_user_func( $component['data_callback'], $this->date_range, $component );
+
+            // And the same span before, when the chart asks for it.
+            $data = PreviousPeriod::add( $data, $component, $this->date_range );
         }
 
         $labels     = (array) ( $data['labels'] ?? [] );
@@ -365,6 +369,19 @@ trait ChartRenderer {
 
             // Nobody places half an order.
             'integer' => [ 'precision' => 0 ],
+
+            // A share, given as a fraction -- 0.025 -- and read as 2.5%,
+            // on the axis and in the tooltip alike. Both bounds said: the
+            // axis works out its own least number of places from the step
+            // between its ticks, and a least above this most is an error
+            // the browser throws instead of drawing.
+            'percent' => [
+				'format' => [
+					'style'                 => 'percent',
+					'minimumFractionDigits' => 0,
+					'maximumFractionDigits' => 1,
+				],
+            ],
             default   => [],
         };
     }

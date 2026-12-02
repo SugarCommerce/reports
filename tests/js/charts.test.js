@@ -350,6 +350,48 @@ describe( 'an empty chart says so', () => {
 		expect( box.hasAttribute( 'data-empty-text' ) ).toBe( false );
 	} );
 
+	test( 'the period before is not something that happened in this one', () => {
+		const element = canvas();
+		const box = element.parentElement;
+
+		markEmptyChart(
+			element,
+			{
+				datasets: [
+					{ data: [ 0, 0 ] },
+					{ data: [ 4, 5 ], comparison: true },
+				],
+			},
+			'Nothing.'
+		);
+
+		expect(
+			box.classList.contains( 'reports-chart-container--empty' )
+		).toBe( true );
+	} );
+
+	test( 'the period before keeps its dash and stays unfilled', () => {
+		const dataset = styleDataset(
+			{
+				type: 'line',
+				data: [ 1 ],
+				borderColor: 'rgba(56, 88, 233, 0.45)',
+				backgroundColor: 'rgba(56, 88, 233, 0.45)',
+				borderDash: [ 6, 4 ],
+				borderWidth: 1.5,
+				fill: false,
+				comparison: true,
+			},
+			'line',
+			2
+		);
+
+		expect( dataset.fill ).toBe( false );
+		expect( dataset.borderWidth ).toBe( 1.5 );
+		expect( dataset.borderDash ).toEqual( [ 6, 4 ] );
+		expect( dataset.borderColor ).toBe( 'rgba(56, 88, 233, 0.45)' );
+	} );
+
 	test( 'a canvas outside a container is left alone', () => {
 		const loose = document.createElement( 'canvas' );
 

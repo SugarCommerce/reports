@@ -27,7 +27,11 @@ export function markEmptyChart( canvas, values, words ) {
 		return;
 	}
 
-	const datasets = ( values && values.datasets ) || [];
+	// A line of the period before (`comparison`) is not something that
+	// happened in this one: a chart with only that is still empty.
+	const datasets = ( ( values && values.datasets ) || [] ).filter(
+		( dataset ) => ! dataset.comparison
+	);
 	const empty = datasets.every( ( dataset ) =>
 		( dataset.data || [] ).every( ( value ) => {
 			const number =

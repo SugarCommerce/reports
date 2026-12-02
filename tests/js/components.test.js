@@ -357,6 +357,23 @@ describe( 'a stat list', () => {
 		);
 	} );
 
+	test( 'its footnote goes with its rows', () => {
+		document.body.innerHTML =
+			'<div id="c"><dl class="reports-stat-list"></dl><p class="reports-empty" hidden>None.</p><p class="reports-breakdown-footnote">Not recorded.</p></div>';
+
+		const footnote = document.querySelector(
+			'.reports-breakdown-footnote'
+		);
+
+		updateStatList( document.querySelector( '#c' ), { rows: [] } );
+		expect( footnote.hidden ).toBe( true );
+
+		updateStatList( document.querySelector( '#c' ), {
+			rows: [ { label: 'New', formatted_value: '£10' } ],
+		} );
+		expect( footnote.hidden ).toBe( false );
+	} );
+
 	test( 'emptied by a refresh, it says so', () => {
 		document.body.innerHTML =
 			'<div id="c"><dl class="reports-stat-list"><div>old</div></dl><p class="reports-empty" hidden>None.</p></div>';

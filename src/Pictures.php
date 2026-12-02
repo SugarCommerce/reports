@@ -30,7 +30,9 @@ use SugarCommerce\Fields\Icons\Icons;
  * `thumbnail` is a photograph of the thing, cropped to a square with
  * rounded corners; one that names an icon instead of a URL is the
  * placeholder for a thing with no picture -- that icon on a grey tile the
- * same size -- so every row has one and the names line up.
+ * same size -- so every row has one and the names line up. And a thing
+ * whose picture is a sign -- a discount's "%" or "£" -- gives
+ * `[ 'sign' => '%' ]`: the sign on the same grey tile.
  */
 final class Pictures {
 
@@ -71,6 +73,12 @@ final class Pictures {
 	 * @return string Escaped markup, or nothing for a row without one.
 	 */
 	public static function row( array $row, int $size = self::SIZE ): string {
+		$sign = self::sign_value( $row['thumbnail'] ?? null );
+
+		if ( '' !== $sign ) {
+			return self::sign( $sign, $size );
+		}
+
 		$thumbnail = self::thumbnail_value( $row );
 
 		if ( '' !== $thumbnail ) {
@@ -86,12 +94,18 @@ final class Pictures {
 	 * A thumbnail: a picture's URL cropped to a rounded square, or a named
 	 * icon on a grey tile of the same size, for a thing with no picture.
 	 *
-	 * @param mixed $value A URL, or a `set:name` icon.
+	 * @param mixed $value A URL, a `set:name` icon, or `[ 'sign' => '%' ]`.
 	 * @param int   $size  Pixels each way.
 	 *
 	 * @return string Escaped markup, or nothing.
 	 */
 	public static function thumbnail( mixed $value, int $size ): string {
+		$sign = self::sign_value( $value );
+
+		if ( '' !== $sign ) {
+			return self::sign( $sign, $size );
+		}
+
 		if ( Icons::is_set_value( $value ) ) {
 			// The tile is the icon's own box, its background and corners
 			// from the stylesheet; the padding is what shrinks the icon
@@ -123,6 +137,17 @@ final class Pictures {
 	 * @return array{icon: string, icon_html: string, thumbnail: string, icon_size: int}
 	 */
 	public static function payload( array $row, int $size ): array {
+		$sign = self::sign_value( $row['thumbnail'] ?? null );
+
+		if ( '' !== $sign ) {
+			return [
+				'icon'      => '',
+				'icon_html' => self::sign( $sign, $size ),
+				'thumbnail' => '',
+				'icon_size' => $size,
+			];
+		}
+
 		$thumbnail = self::thumbnail_value( $row );
 		$named     = '' !== $thumbnail ? Icons::is_set_value( $thumbnail ) : false;
 
@@ -201,6 +226,52 @@ final class Pictures {
 				'class' => 'reports-row-icon',
 			]
 		);
+	}
+
+	/**
+	 * A sign on a grey tile, as a thumbnail: "%" for a percentage off, "£"
+	 * for an amount.
+	 *
+	 * The size of a thumbnail, its tile and corners from the stylesheet,
+	 * the sign smaller the more characters it has. Decoration, as every
+	 * row picture is: the words beside it say what it is.
+	 *
+	 * @param string $sign A few characters.
+	 * @param int    $size Pixels each way.
+	 *
+	 * @return string Escaped markup, or nothing for no sign.
+	 */
+	public static function sign( string $sign, int $size ): string {
+		$sign = trim( $sign );
+
+		if ( '' === $sign ) {
+			return '';
+		}
+
+		$length = mb_strlen( $sign );
+		$scale  = $length > 2 ? 0.34 : ( 2 === $length ? 0.42 : 0.5 );
+
+		return sprintf(
+			'<span class="reports-row-icon reports-row-thumb reports-row-sign" style="width:%1$dpx;height:%1$dpx;font-size:%2$dpx" aria-hidden="true">%3$s</span>',
+			$size,
+			max( 8, (int) round( $size * $scale ) ),
+			esc_html( $sign )
+		);
+	}
+
+	/**
+	 * The sign a thumbnail is, when it is one.
+	 *
+	 * @param mixed $value A row's thumbnail.
+	 *
+	 * @return string The sign, at most four characters; empty for none.
+	 */
+	private static function sign_value( mixed $value ): string {
+		if ( ! is_array( $value ) || ! is_string( $value['sign'] ?? null ) ) {
+			return '';
+		}
+
+		return mb_substr( trim( $value['sign'] ), 0, 4 );
 	}
 
 	/**

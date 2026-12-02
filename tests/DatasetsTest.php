@@ -80,4 +80,21 @@ final class DatasetsTest extends TestCase {
 
 		$this->assertSame( [ 5, 6, null ], $over['data'] );
 	}
+
+	/**
+	 * The period before is the series' colour made faint and dashed, with
+	 * nothing under it, behind the series, and marked as a comparison.
+	 */
+	public function test_the_previous_period_is_faint_and_dashed(): void {
+		$line = Datasets::previous( 'Previous period', [ 1, null ], '#3858e9', [ 'yAxisID' => 'y' ] );
+
+		$this->assertSame( 'line', $line['type'] );
+		$this->assertSame( [ 1, null ], $line['data'] );
+		$this->assertSame( 'rgba(56, 88, 233, 0.45)', $line['borderColor'] );
+		$this->assertSame( [ 6, 4 ], $line['borderDash'] );
+		$this->assertFalse( $line['fill'] );
+		$this->assertTrue( $line['comparison'] );
+		$this->assertSame( 'y', $line['yAxisID'] );
+		$this->assertSame( '#a7aaad', Datasets::previous( 'Before', [ 1 ], 'red' )['borderColor'], 'A colour that is not hex is grey.' );
+	}
 }

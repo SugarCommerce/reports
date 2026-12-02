@@ -57,19 +57,11 @@ trait TileRenderer {
         }
 
         $value          = $data['value'] ?? 0;
-        $previous_value = $data['previous_value'] ?? null;
         $label          = $component['title'] ?? '';
         $icon_color     = $component['icon_color'] ?? 'gray';
 
-        // Auto-calculate change if previous_value is provided and both are numeric
-        $change           = $data['change'] ?? null;
-        $change_direction = $data['change_direction'] ?? null;
-
-        if ( $change === null && $previous_value !== null && is_numeric( $value ) && is_numeric( $previous_value ) && (float) $previous_value !== 0.0 ) {
-            $change           = ( ( $value - $previous_value ) / abs( $previous_value ) ) * 100;
-            $change_direction = $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' );
-            $change           = abs( $change );
-        }
+        // Worked out from the value before when the callback did not say.
+        [ $change, $change_direction ] = Format::tile_change( (array) $data );
 
         // Get period label from date range
         $period_label = $this->get_period_label();

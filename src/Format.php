@@ -299,4 +299,26 @@ final class Format {
 
 		return Numbers::percent_i18n( $percent, 1 );
 	}
+
+	/**
+	 * How a tile has changed: what its callback said, or worked out from
+	 * its value and the one before.
+	 *
+	 * @param array<string, mixed> $raw What the callback returned.
+	 *
+	 * @return array{0: mixed, 1: mixed} The change, as a size, and its direction.
+	 */
+	public static function tile_change( array $raw ): array {
+		$value    = $raw['value'] ?? 0;
+		$previous = $raw['previous_value'] ?? null;
+		$change   = $raw['change'] ?? null;
+
+		if ( null === $change && null !== $previous && is_numeric( $value ) && is_numeric( $previous ) && 0.0 !== (float) $previous ) {
+			$change = ( ( $value - $previous ) / abs( $previous ) ) * 100;
+
+			return [ abs( $change ), $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' ) ];
+		}
+
+		return [ $change, $raw['change_direction'] ?? null ];
+	}
 }

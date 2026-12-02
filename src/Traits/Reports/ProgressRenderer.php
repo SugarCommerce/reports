@@ -339,6 +339,15 @@ trait ProgressRenderer {
 			<p class="reports-empty"<?php echo [] === $rows && [] === (array) ( $component['rows'] ?? [] ) ? '' : ' hidden'; ?>>
 				<?php echo EmptyState::html( (string) ( $component['empty_message'] ?? __( 'No data available', 'sugarcommerce' ) ), $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
 			</p>
+			<?php
+			// The same line under the list a breakdown can have: what a
+			// figure leaves out, or what is not recorded at all.
+			$footnote = trim( (string) ( $component['footnote'] ?? '' ) );
+
+			if ( '' !== $footnote ) :
+				?>
+				<p class="reports-breakdown-footnote"<?php echo [] === $rows ? ' hidden' : ''; ?>><?php echo esc_html( $footnote ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

@@ -14,6 +14,7 @@ namespace SugarCommerce\Reports\Traits\RestApi;
 
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Pictures;
+use SugarCommerce\Reports\PreviousPeriod;
 use SugarCommerce\Reports\Registry;
 use Throwable;
 use WP_Error;
@@ -64,6 +65,10 @@ trait ComponentData {
 
 		try {
 			$data = call_user_func( $callback, $date_range, $component );
+
+			if ( 'chart' === ( $component['type'] ?? '' ) && is_array( $data ) ) {
+				$data = PreviousPeriod::add( $data, $component, $date_range );
+			}
 
 			return new WP_REST_Response( [
 				'success' => true,
@@ -133,18 +138,9 @@ trait ComponentData {
 				// Format response based on component type
 				switch ( $type ) {
 					case 'tile':
-						$value          = $raw_data['value'] ?? 0;
-						$previous_value = $raw_data['previous_value'] ?? null;
+						$value = $raw_data['value'] ?? 0;
 
-						// Auto-calculate change
-						$change           = $raw_data['change'] ?? null;
-						$change_direction = $raw_data['change_direction'] ?? null;
-
-						if ( $change === null && $previous_value !== null && is_numeric( $value ) && is_numeric( $previous_value ) && (float) $previous_value !== 0.0 ) {
-							$change           = ( ( $value - $previous_value ) / abs( $previous_value ) ) * 100;
-							$change_direction = $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' );
-							$change           = abs( $change );
-						}
+						[ $change, $change_direction ] = Format::tile_change( (array) $raw_data );
 
 						// Format value
 						$format    = $component['value_format'] ?? 'number';
@@ -165,6 +161,8 @@ trait ComponentData {
 						break;
 
 					case 'chart':
+						$raw_data = PreviousPeriod::add( (array) $raw_data, $component, $date_range );
+
 						$components_data[ $component_id ] = [
 							'type'     => 'chart',
 							'labels'   => $raw_data['labels'] ?? [],
@@ -234,18 +232,9 @@ trait ComponentData {
 
 				try {
 					$raw_data       = call_user_func( $tile_callback, $date_range, $tile );
-					$value          = $raw_data['value'] ?? 0;
-					$previous_value = $raw_data['previous_value'] ?? null;
+					$value = $raw_data['value'] ?? 0;
 
-					// Auto-calculate change
-					$change           = $raw_data['change'] ?? null;
-					$change_direction = $raw_data['change_direction'] ?? null;
-
-					if ( $change === null && $previous_value !== null && is_numeric( $value ) && is_numeric( $previous_value ) && (float) $previous_value !== 0.0 ) {
-						$change           = ( ( $value - $previous_value ) / abs( $previous_value ) ) * 100;
-						$change_direction = $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' );
-						$change           = abs( $change );
-					}
+					[ $change, $change_direction ] = Format::tile_change( (array) $raw_data );
 
 					// Format value
 					$format    = $tile['value_format'] ?? 'number';

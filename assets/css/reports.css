@@ -1648,6 +1648,22 @@ svg.reports-row-thumb {
     color: #8a94a6;
 }
 
+/* A sign for a picture -- a discount's "%" or "£" -- on the same grey tile,
+   in the grey of a placeholder's icon. Its size is on the element. */
+span.reports-row-sign {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-radius: 20%;
+    background: #eef2f7;
+    color: #50575e;
+    font-weight: 600;
+    line-height: 1;
+    filter: none;
+}
+
 /* The pictures of a stat list that puts them before its labels. */
 .reports-stat-row dt .reports-row-icon {
     margin-top: -2px;

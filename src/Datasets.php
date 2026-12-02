@@ -70,6 +70,66 @@ final class Datasets {
 	}
 
 	/**
+	 * The same series over the period before: a faint dashed line, with
+	 * nothing under it, drawn behind the series it is the past of.
+	 *
+	 * What a chart's `previous_period` adds (see PreviousPeriod). Marked
+	 * `comparison`, so a chart whose own series are empty still says it is
+	 * empty: a line of last month is not something that happened this one.
+	 *
+	 * @param string               $label  What the legend calls it.
+	 * @param array<int, mixed>    $data   A value for each bucket; null for a gap.
+	 * @param string               $colour The series' colour, as hex: drawn
+	 *                                     faint. Anything else is grey.
+	 * @param array<string, mixed> $extra  Anything else Chart.js reads.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function previous( string $label, array $data, string $colour = '', array $extra = [] ): array {
+		$faint = 1 === preg_match( '/^#[0-9a-f]{6}$/i', $colour )
+			? self::rgba( $colour, PreviousPeriod::ALPHA )
+			: PreviousPeriod::GREY;
+
+		return self::line(
+			$label,
+			$data,
+			$faint,
+			array_merge(
+				[
+					'backgroundColor'  => $faint,
+					'borderDash'       => [ 6, 4 ],
+					'borderWidth'      => 1.5,
+					'fill'             => false,
+					'pointHoverRadius' => 3,
+					'comparison'       => true,
+
+					// Behind the series it is compared with.
+					'order'            => 10,
+				],
+				$extra
+			)
+		);
+	}
+
+	/**
+	 * A hex colour with an alpha.
+	 *
+	 * @param string $hex   `#3858e9`.
+	 * @param float  $alpha 0 to 1.
+	 *
+	 * @return string `rgba(56, 88, 233, 0.45)`.
+	 */
+	private static function rgba( string $hex, float $alpha ): string {
+		return sprintf(
+			'rgba(%d, %d, %d, %s)',
+			hexdec( substr( $hex, 1, 2 ) ),
+			hexdec( substr( $hex, 3, 2 ) ),
+			hexdec( substr( $hex, 5, 2 ) ),
+			rtrim( rtrim( number_format( $alpha, 2, '.', '' ), '0' ), '.' )
+		);
+	}
+
+	/**
 	 * Bars.
 	 *
 	 * @param string                    $label  What it is.

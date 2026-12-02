@@ -11,6 +11,7 @@ namespace SugarCommerce\Reports\Tests;
 
 use SugarCommerce\Reports\Datasets;
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Reports\PreviousPeriod;
 use SugarCommerce\Reports\Traits\Reports\ComponentRenderer;
 use PHPUnit\Framework\TestCase;
 
@@ -335,5 +336,75 @@ final class ChartTest extends TestCase {
 		$this->assertSame( 0, $scales['x']['ticks']['maxRotation'] );
 		$this->assertFalse( $scales['x']['grid']['display'] );
 		$this->assertFalse( $scales['y']['border']['display'] );
+	}
+
+	/**
+	 * A chart that asks for the previous period is asked again for the
+	 * same span before, filters and all, and draws that first series as
+	 * one more dataset on the same axis, fitted to its buckets -- and so
+	 * has a legend. Without the option, or for all time, it is as it was.
+	 */
+	public function test_the_previous_period_is_a_faint_line_on_the_same_axis(): void {
+		$asked     = [];
+		$component = [
+			'type'            => 'chart',
+			'previous_period' => true,
+			'data_callback'   => static function ( array $range ) use ( &$asked ): array {
+				$asked[] = $range;
+				$before  = 'previous' === $range['preset'];
+
+				return [
+					'labels'   => [ 'Mon', 'Tue', 'Wed' ],
+					'datasets' => [
+						Datasets::line( 'Net revenue', $before ? [ 4, 5 ] : [ 10, 20, 30 ], '#3858e9' ),
+						Datasets::line( 'Orders', [ 1, 2, 3 ], '#2fb5a0', [ 'yAxisID' => 'y1' ] ),
+					],
+				];
+			},
+		];
+
+		$range = [
+			'start'   => '2026-08-08 00:00:00',
+			'end'     => '2026-08-11 00:00:00',
+			'preset'  => 'custom',
+			'filters' => [ 'country' => 'GB' ],
+		];
+		$data  = PreviousPeriod::add( $component['data_callback']( $range ), $component, $range );
+
+		$this->assertCount( 3, $data['datasets'] );
+		$this->assertSame( [ 4, 5, null ], $data['datasets'][2]['data'], 'Fitted to the buckets, by place.' );
+		$this->assertSame( 'Previous period', $data['datasets'][2]['label'] );
+		$this->assertArrayNotHasKey( 'yAxisID', $data['datasets'][2], 'On the first series\' axis, not the orders\'.' );
+		$this->assertSame( '2026-08-05 00:00:00', $asked[1]['start'] );
+		$this->assertSame( '2026-08-08 00:00:00', $asked[1]['end'] );
+		$this->assertSame( [ 'country' => 'GB' ], $asked[1]['filters'] );
+		$this->assertSame(
+			[
+				'start' => '2026-08-08 00:00:00',
+				'end'   => '2026-08-11 00:00:00',
+			],
+			$asked[1]['previous_of'],
+			'It says what it is the period before.'
+		);
+
+		$this->assertCount( 2, PreviousPeriod::add( $component['data_callback']( $range ), [ 'previous_period' => false ] + $component, $range )['datasets'] );
+		$this->assertCount( 2, PreviousPeriod::add( $component['data_callback']( $range ), $component, [ 'preset' => 'all_time' ] + $range )['datasets'], 'All time has nothing before it.' );
+
+		$drawn = $this->config( $component + [ 'chart_type' => 'line' ] );
+
+		$this->assertCount( 3, $drawn['data']['datasets'], 'The page draws it too.' );
+		$this->assertTrue( $drawn['options']['plugins']['legend']['display'] );
+		$this->assertSame( [ 6, 4 ], $drawn['data']['datasets'][2]['borderDash'] );
+	}
+
+	/**
+	 * A share is formatted as a percentage by the browser.
+	 */
+	public function test_a_percent_axis_is_formatted_by_the_browser(): void {
+		$ticks = $this->config( [ 'value_format' => 'percent' ], self::two_series() )['options']['scales']['y']['ticks'];
+
+		$this->assertSame( 'percent', $ticks['format']['style'] );
+		$this->assertSame( 0, $ticks['format']['minimumFractionDigits'], 'Or the axis\'s own least places can exceed the most, and the browser throws.' );
+		$this->assertSame( 1, $ticks['format']['maximumFractionDigits'] );
 	}
 }

@@ -138,6 +138,23 @@ final class PicturesTest extends TestCase {
 	}
 
 	/**
+	 * A stat list can have one too: what its figures leave out.
+	 */
+	public function test_a_stat_list_can_have_a_footnote(): void {
+		$with = $this->report()->capture(
+			'render_stat_list',
+			'movement',
+			[
+				'footnote'      => 'Upgrades are <not> recorded.',
+				'data_callback' => static fn(): array => [ 'rows' => [ [ 'label' => 'New', 'value' => 2 ] ] ],
+			]
+		);
+
+		$this->assertStringContainsString( '<p class="reports-breakdown-footnote">Upgrades are &lt;not&gt; recorded.</p>', $with );
+		$this->assertStringNotContainsString( 'reports-breakdown-footnote', $this->report()->capture( 'render_stat_list', 'movement', [ 'data_callback' => static fn(): array => [ 'rows' => [] ] ] ) );
+	}
+
+	/**
 	 * Without a size, a picture is the 16px it always was; a size is kept
 	 * between 12 and 48.
 	 */
@@ -287,5 +304,28 @@ final class PicturesTest extends TestCase {
 			'<span class="reports-cell-thumb">' . self::photo( 24 ) . '<span class="reports-cell-thumb-text">Keys</span></span>',
 			$components['best']['rows'][0]['title']
 		);
+	}
+
+	/**
+	 * A sign for a picture -- a discount's "%" -- is the sign on a tile the
+	 * thumbnail's size, in a table cell, a breakdown and a refresh alike,
+	 * escaped, and decoration.
+	 */
+	public function test_a_sign_is_drawn_on_a_tile(): void {
+		$tile = '<span class="reports-row-icon reports-row-thumb reports-row-sign" style="width:24px;height:24px;font-size:12px" aria-hidden="true">%</span>';
+
+		$this->assertSame( $tile, Pictures::thumbnail( [ 'sign' => '%' ], 24 ) );
+		$this->assertSame(
+			'<span class="reports-cell-thumb">' . $tile . '<span class="reports-cell-thumb-text">Launch</span></span>',
+			Pictures::cell( 'Launch', [ 'sign' => [ 'sign' => '%' ] ], [
+				'label' => 'Code',
+				'thumbnail' => 'sign',
+			] )
+		);
+		$this->assertStringContainsString( 'font-size:10px" aria-hidden="true">&lt;b</span>', Pictures::thumbnail( [ 'sign' => '<b' ], 24 ), 'Two characters are smaller, and escaped.' );
+		$this->assertSame( $tile, Pictures::row( [ 'thumbnail' => [ 'sign' => '%' ] ], 24 ) );
+		$this->assertSame( $tile, Pictures::payload( [ 'thumbnail' => [ 'sign' => '%' ] ], 24 )['icon_html'] );
+		$this->assertSame( '', Pictures::thumbnail( [ 'sign' => '  ' ], 24 ), 'No sign is no picture.' );
+		$this->assertSame( '', Pictures::thumbnail( [ 'sign' => 5 ], 24 ) );
 	}
 }

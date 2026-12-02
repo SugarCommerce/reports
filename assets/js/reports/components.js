@@ -241,6 +241,11 @@ export function updateStatList( component, values ) {
 		empty.hidden = rows.length > 0;
 	} );
 
+	// A footnote, as a breakdown's: with the rows.
+	all( '.reports-breakdown-footnote', component ).forEach( ( footnote ) => {
+		footnote.hidden = rows.length === 0;
+	} );
+
 	rows.forEach( ( row ) => {
 		const item = make( 'div', 'reports-stat-row' );
 		const term = document.createElement( 'dt' );
