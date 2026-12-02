@@ -312,3 +312,46 @@ export function updateComponents( root, components, { icons, chart, table } ) {
 		}
 	} );
 }
+
+/**
+ * A breakdown row's share follows the pointer along the bar, where the
+ * reader is looking; with the keyboard, or the pointer off the bar, it stays
+ * over the end of the filled part.
+ *
+ * @param {Element} root Where the breakdowns are.
+ * @return {Function} Stops following.
+ */
+export function followShares( root ) {
+	const move = ( event ) => {
+		const row =
+			event.target instanceof window.Element
+				? event.target.closest( '.reports-breakdown-row' )
+				: null;
+		const track = row?.querySelector( '.reports-breakdown-track' );
+		const share = row?.querySelector( '.reports-breakdown-share' );
+
+		if ( ! track || ! share || ! root.contains( row ) ) {
+			return;
+		}
+
+		const box = track.getBoundingClientRect();
+
+		if ( box.width <= 0 ) {
+			return;
+		}
+
+		const at = ( ( event.clientX - box.left ) / box.width ) * 100;
+		const fill = track.querySelector( '.reports-breakdown-fill' );
+
+		share.style.setProperty(
+			'--reports-share-at',
+			at >= 0 && at <= 100
+				? at.toFixed( 2 ) + '%'
+				: fill?.style.width || '50%'
+		);
+	};
+
+	root.addEventListener( 'pointermove', move );
+
+	return () => root.removeEventListener( 'pointermove', move );
+}

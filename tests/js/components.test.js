@@ -9,6 +9,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import {
+	followShares,
 	rowIcon,
 	updateBreakdown,
 	updateComponents,
@@ -272,6 +273,36 @@ describe( 'a breakdown', () => {
 		expect(
 			document.querySelector( '.reports-breakdown-empty' ).hidden
 		).toBe( false );
+	} );
+} );
+
+describe( "a bar's share", () => {
+	test( "follows the pointer along the bar, and the bar's end off it", () => {
+		document.body.innerHTML =
+			'<ol class="reports-breakdown"><li class="reports-breakdown-row"><span class="reports-breakdown-label">A</span><span class="reports-breakdown-track"><span class="reports-breakdown-fill" style="width: 40%;"></span></span><span class="reports-breakdown-share">12%</span></li></ol>';
+
+		const track = document.querySelector( '.reports-breakdown-track' );
+		const share = document.querySelector( '.reports-breakdown-share' );
+
+		track.getBoundingClientRect = () => ( { left: 100, width: 200 } );
+
+		const stop = followShares( document.body );
+		const point = ( clientX, target ) =>
+			target.dispatchEvent(
+				new MouseEvent( 'pointermove', { bubbles: true, clientX } )
+			);
+
+		point( 150, track );
+		expect( share.style.getPropertyValue( '--reports-share-at' ) ).toBe(
+			'25.00%'
+		);
+
+		point( 20, document.querySelector( '.reports-breakdown-label' ) );
+		expect( share.style.getPropertyValue( '--reports-share-at' ) ).toBe(
+			'40%'
+		);
+
+		stop();
 	} );
 } );
 

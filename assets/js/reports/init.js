@@ -9,7 +9,7 @@ import { on } from '../lib/dom';
 import { createRest } from '../lib/rest';
 import { translator } from '../lib/text';
 import { createCharts } from './charts/charts';
-import { updateComponents } from './components';
+import { followShares, updateComponents } from './components';
 import { bindDatePicker } from './date-picker';
 import { bindExports } from './exports';
 import { bindFilters, markAutoForms, sizeFilters } from './filters';
@@ -72,6 +72,9 @@ export function initReports(
 	markAutoForms( root );
 	bindFilters( root );
 	sizeFilters( root );
+
+	// A bar's share where the pointer is on it.
+	followShares( root );
 	bindSorting( root );
 	bindPaging( root, t );
 	bindExports( root, { rest, url, preset, href, navigate, t } );
