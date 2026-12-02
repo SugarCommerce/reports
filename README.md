@@ -206,6 +206,88 @@ range and the component -- or whatever its `render_callback` prints.
 script fills in later. A component with `ajax_refresh` false is left out of
 the in-place refresh.
 
+## Maps, rings, waterfalls and tile trends
+
+Four shapes, each drawn whole on the server (`Drawn`) for the page and a
+refresh alike, so the script only shows tooltips.
+
+```php
+'where'   => [
+	'type'          => 'map',
+	'title'         => __( 'Sales by country', 'my-plugin' ),
+	'width'         => 'half',
+	'value_format'  => 'currency',
+	'currency'      => 'GBP',
+	'filter'        => 'country', // Pressing a country sets filter_country; '' for none.
+	'value_label'   => __( 'Net revenue', 'my-plugin' ), // The table's column.
+	'none_label'    => __( 'No orders', 'my-plugin' ),   // A grey country's tooltip.
+	'top_share'     => __( '%1$s of revenue from %2$s countries', 'my-plugin' ),
+	'data_callback' => static fn( array $range ): array => [
+		'rows'  => [ [ 'code' => 'GB', 'label' => 'United Kingdom', 'value' => 4900, 'note' => '12 orders' ] ],
+		'total' => 5600, // The whole, with what has no country; optional.
+	],
+],
+'split'   => [
+	'type'          => 'ring',
+	'value_format'  => 'integer',
+	'center_label'  => __( 'customers', 'my-plugin' ),
+	'data_callback' => static fn(): array => [
+		'rows' => [
+			[ 'label' => 'New', 'value' => 3173, 'note' => '£186,558.78' ],
+			[ 'label' => 'Returning', 'value' => 9773 ],
+		],
+	],
+],
+'takings' => [
+	'type'          => 'waterfall',
+	'value_format'  => 'currency',
+	'currency'      => 'GBP',
+	'data_callback' => static fn(): array => [
+		'rows'     => [
+			[ 'label' => 'Gross revenue', 'value' => 68102725, 'kind' => 'start' ],
+			[ 'label' => 'Fees', 'value' => 1299424, 'kind' => 'less' ],
+			[ 'label' => 'Platform fee', 'value' => 0, 'kind' => 'less', 'optional' => true ],
+			[ 'label' => 'You keep', 'kind' => 'total' ],
+		],
+		'footnote' => 'Fees on 1 order are not known yet.',
+	],
+],
+```
+
+* A **map** shades each country (ISO 3166-1 alpha-2 `code`) in five steps
+  of the admin colour, by rank, so a shop with one big market still shows
+  the small ones; a country with nothing is grey. Under it: "42 countries ·
+  18% of the world · 61% of revenue from 3 countries" (the last only past
+  three countries), and a table of the countries for a screen reader. The
+  drawing is `assets/maps/world-110m.svg` -- Natural Earth's 1:110m
+  countries, public domain, Equal Earth projection, about 80KB -- fetched
+  through `wp.apiFetch` only when a map is on the page, once.
+* A **ring** is for two to six parts of one whole; past six the smallest
+  fold into `other_label` ("Other"). The parts take `colors` -- by default
+  `Ring::COLOURS`, the admin's blue then a categorical order validated for
+  colour-blind separation -- in a fixed order, and the legend beside it
+  names each with its figure and share. Its middle is the whole, shortened.
+* A **waterfall** walks from a `start` through `less` and `add` steps to a
+  `total`: each a bar on one scale where it falls, its figure signed, a
+  step's share of the start beside it. An `optional` step of nought is left
+  out.
+* A tile's callback may return **`trend`**: the period's buckets, each a
+  `label` and a `value` in the tile's format, drawn under the figure as a
+  line (or bars, `trend_style => 'bars'`) with a tooltip per bucket.
+* **`compact_tiles`** on the report (or `compact` on a tile) shortens a big
+  figure -- `£667k`, `13.7k` -- in PHP (`Format::compact()`, suffixes
+  translated), with the exact figure as its `title` and for a screen
+  reader. Only money and counts of 10,000 or more; never tables or lists.
+* On a phone (600px and under) a row of tiles is one row to swipe, snapping
+  a tile at a time, with the next showing at the edge.
+
+`Palette::distinct( $wanted )` gives each of several series the colour it
+asks for -- a collection's own -- unless it is too pale for white or too
+like one given before it (OKLab ΔE under 15), and the palette's next in its
+fixed order then. A row's `thumbnail` may be a tile of a thing's own colour:
+`[ 'sign' => 'LO', 'background' => '#…', 'color' => '#…' ]` for initials,
+`[ 'icon' => 'set:name', 'background' => …, 'color' => … ]` for an icon.
+
 ## Exports of many rows
 
 An export is written a batch at a time, each batch its own request: 1,000
@@ -560,6 +642,8 @@ replaces had them. It is no longer a script of its own, so there is no
 | `reports/tables/rows`, `tables/paging`, `tables/sort` | A table's rows drawn again, its pages and buttons, sorting by a heading |
 | `reports/exports` | A CSV export started, written batch by batch, downloaded |
 | `reports/screen-options` | A component hidden the moment its box is unticked, the choice saved |
+| `reports/map` | A map's drawing fetched once, put in place, shaded; a country pressed narrows the report |
+| `reports/tooltip` | The one tooltip for map countries, ring parts and tile trends; a ring's part and legend row lit together |
 | `lib/config` | The one reader of what PHP printed |
 | `lib/rest` | Every request, through `@wordpress/api-fetch` |
 | `lib/query`, `lib/merge`, `lib/data`, `lib/dom` | What jQuery did and the page relies on: `$.param()`'s query string, `$.extend( true )`'s merge of a chart's own options, `.data()`'s reading of `data-*` attributes, `show()`/`hide()`/`toggle()` -- each checked against jQuery 3.7 in the tests |
@@ -624,6 +708,9 @@ again and fails when the result differs from what was committed.
 * `src/RestApi.php`: the routes and the checks they share, with
   `src/Traits/RestApi/` (routes, permissions, component data, exports,
   preferences).
+* `src/Drawn.php` and the shapes it draws: `Map.php`, `Ring.php`,
+  `Waterfall.php`; `Trend.php` and `TileData.php` for a tile's trend and
+  short figure; `Palette.php` for series with colours of their own.
 * `src/Registry.php`, `Datasets.php` (series for charts), `Format.php`,
   `Pictures.php` (a row's picture, drawn for the page and the refresh
   alike), `EmptyState.php` (the icon over an empty card), `Cache.php`

@@ -13,9 +13,11 @@ import { followShares, updateComponents } from './components';
 import { bindDatePicker } from './date-picker';
 import { bindExports } from './exports';
 import { bindFilters, markAutoForms, sizeFilters } from './filters';
+import { bindMapLinks, drawMaps } from './map';
 import { repositionNotices, revealCurrentSection } from './page';
 import { createRefresh } from './refresh';
 import { bindScreenOptions } from './screen-options';
+import { bindTips, createTooltip } from './tooltip';
 import { initPagination, bindPaging } from './tables/paging';
 import { readTableConfigs, updateTable } from './tables/rows';
 import { bindSorting } from './tables/sort';
@@ -83,6 +85,24 @@ export function initReports(
 		refresh.refresh();
 	} );
 	bindScreenOptions( root, { rest, url, reload } );
+
+	// Maps, rings and trends: one tooltip for them all, and a map's
+	// drawing fetched when there is a map, again after a refresh redraws
+	// one.
+	// A static file, but through apiFetch as every request is.
+	const getMap = ( src ) =>
+		apiFetch( { url: src, parse: false } ).then( ( response ) =>
+			response && response.ok ? response.text() : ''
+		);
+
+	if ( root.body || root.ownerDocument?.body ) {
+		bindTips( root, createTooltip( root.ownerDocument || root ) );
+	}
+
+	bindMapLinks( root, { href, navigate } );
+
+	drawMaps( root, getMap );
+	root.addEventListener( 'reports:drawn', () => drawMaps( root, getMap ) );
 
 	charts.init( root );
 	charts.sparklines( root );

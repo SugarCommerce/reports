@@ -76,7 +76,13 @@ final class Pictures {
 		$sign = self::sign_value( $row['thumbnail'] ?? null );
 
 		if ( '' !== $sign ) {
-			return self::sign( $sign, $size );
+			return self::sign( $sign, $size, (array) $row['thumbnail'] );
+		}
+
+		$tiled = self::tiled_icon( $row['thumbnail'] ?? null, $size );
+
+		if ( '' !== $tiled ) {
+			return $tiled;
 		}
 
 		$thumbnail = self::thumbnail_value( $row );
@@ -94,7 +100,10 @@ final class Pictures {
 	 * A thumbnail: a picture's URL cropped to a rounded square, or a named
 	 * icon on a grey tile of the same size, for a thing with no picture.
 	 *
-	 * @param mixed $value A URL, a `set:name` icon, or `[ 'sign' => '%' ]`.
+	 * @param mixed $value A URL, a `set:name` icon, `[ 'sign' => '%' ]`
+	 *                     (with a `background` and `color`, a monogram on
+	 *                     its own colour), or `[ 'icon' => 'set:name',
+	 *                     'background' => …, 'color' => … ]`.
 	 * @param int   $size  Pixels each way.
 	 *
 	 * @return string Escaped markup, or nothing.
@@ -103,7 +112,13 @@ final class Pictures {
 		$sign = self::sign_value( $value );
 
 		if ( '' !== $sign ) {
-			return self::sign( $sign, $size );
+			return self::sign( $sign, $size, (array) $value );
+		}
+
+		$tiled = self::tiled_icon( $value, $size );
+
+		if ( '' !== $tiled ) {
+			return $tiled;
 		}
 
 		if ( Icons::is_set_value( $value ) ) {
@@ -137,12 +152,13 @@ final class Pictures {
 	 * @return array{icon: string, icon_html: string, thumbnail: string, icon_size: int}
 	 */
 	public static function payload( array $row, int $size ): array {
-		$sign = self::sign_value( $row['thumbnail'] ?? null );
+		$sign  = self::sign_value( $row['thumbnail'] ?? null );
+		$drawn = '' !== $sign ? self::sign( $sign, $size, (array) $row['thumbnail'] ) : self::tiled_icon( $row['thumbnail'] ?? null, $size );
 
-		if ( '' !== $sign ) {
+		if ( '' !== $drawn ) {
 			return [
 				'icon'      => '',
-				'icon_html' => self::sign( $sign, $size ),
+				'icon_html' => $drawn,
 				'thumbnail' => '',
 				'icon_size' => $size,
 			];
@@ -236,12 +252,17 @@ final class Pictures {
 	 * the sign smaller the more characters it has. Decoration, as every
 	 * row picture is: the words beside it say what it is.
 	 *
-	 * @param string $sign A few characters.
-	 * @param int    $size Pixels each way.
+	 * With `background` and `color` it is a monogram on a tile of its own
+	 * colour: `[ 'sign' => 'LO', 'background' => '#4f46e5', 'color' =>
+	 * '#ffffff' ]`, a collection's initials as its list draws them.
+	 *
+	 * @param string               $sign A few characters.
+	 * @param int                  $size Pixels each way.
+	 * @param array<string, mixed> $tile `background` and `color`, hex.
 	 *
 	 * @return string Escaped markup, or nothing for no sign.
 	 */
-	public static function sign( string $sign, int $size ): string {
+	public static function sign( string $sign, int $size, array $tile = [] ): string {
 		$sign = trim( $sign );
 
 		if ( '' === $sign ) {
@@ -252,10 +273,59 @@ final class Pictures {
 		$scale  = $length > 2 ? 0.34 : ( 2 === $length ? 0.42 : 0.5 );
 
 		return sprintf(
-			'<span class="reports-row-icon reports-row-thumb reports-row-sign" style="width:%1$dpx;height:%1$dpx;font-size:%2$dpx" aria-hidden="true">%3$s</span>',
+			'<span class="reports-row-icon reports-row-thumb reports-row-sign" style="width:%1$dpx;height:%1$dpx;font-size:%2$dpx%3$s" aria-hidden="true">%4$s</span>',
 			$size,
 			max( 8, (int) round( $size * $scale ) ),
+			esc_attr( self::tile_style( $tile ) ),
 			esc_html( $sign )
+		);
+	}
+
+	/**
+	 * A tile's own colours, as more of a `style` attribute: a thing that
+	 * has a colour -- a collection's initials on it -- rather than the
+	 * grey of a placeholder.
+	 *
+	 * @param array<string, mixed> $tile `background` and `color`, hex.
+	 *
+	 * @return string ";background:#…;color:#…", or nothing.
+	 */
+	private static function tile_style( array $tile ): string {
+		$style = '';
+
+		foreach ( [ 'background', 'color' ] as $property ) {
+			$colour = (string) sanitize_hex_color( (string) ( $tile[ $property ] ?? '' ) );
+
+			if ( '' !== $colour ) {
+				$style .= ';' . $property . ':' . $colour;
+			}
+		}
+
+		return $style;
+	}
+
+	/**
+	 * A named icon on a tile of its own colour: `[ 'icon' => 'set:name',
+	 * 'background' => '#…', 'color' => '#…' ]`, as a collection with an
+	 * icon and a colour is drawn.
+	 *
+	 * @param mixed $value A row's thumbnail.
+	 * @param int   $size  Pixels each way.
+	 *
+	 * @return string Escaped markup, or nothing when the value is not one.
+	 */
+	private static function tiled_icon( mixed $value, int $size ): string {
+		if ( ! is_array( $value ) || ! Icons::is_set_value( $value['icon'] ?? null ) ) {
+			return '';
+		}
+
+		return Format::icon(
+			$value['icon'],
+			[
+				'size'  => $size,
+				'class' => 'reports-row-icon reports-row-thumb',
+				'style' => sprintf( 'padding:%dpx', (int) round( $size / 5 ) ) . self::tile_style( $value ),
+			]
 		);
 	}
 

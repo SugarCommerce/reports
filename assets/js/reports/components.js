@@ -83,10 +83,36 @@ const setText = ( root, selector, text ) =>
  */
 export function updateTile( tile, values, icons ) {
 	if ( values.value !== undefined ) {
-		setText(
-			tile,
-			'.reports-tile-value',
-			values.formatted_value || values.value
+		all( '.reports-tile-value', tile ).forEach( ( figure ) => {
+			const shown = values.formatted_value || values.value;
+
+			// A big figure arrives short, with the exact one beside it:
+			// the short one for the eye, the exact one as its tooltip and
+			// for a screen reader (TileData::value_html()).
+			if ( values.exact_value ) {
+				const short = make( 'span', 'reports-tile-short', shown );
+
+				short.setAttribute( 'aria-hidden', 'true' );
+				figure.replaceChildren(
+					short,
+					make( 'span', 'screen-reader-text', values.exact_value )
+				);
+				figure.setAttribute( 'title', values.exact_value );
+			} else {
+				figure.textContent = shown;
+				figure.removeAttribute( 'title' );
+			}
+		} );
+	}
+
+	// The period's shape under the figure, drawn by the server; gone when
+	// the period has none.
+	if ( values.trend_html !== undefined ) {
+		all( '.reports-tile-trend', tile ).forEach( ( trend ) =>
+			trend.remove()
+		);
+		one( '.reports-tile-value', tile )?.after(
+			...nodes( values.trend_html || '' )
 		);
 	}
 
@@ -268,6 +294,27 @@ export function updateStatList( component, values ) {
 }
 
 /**
+ * A map, a ring or a waterfall: drawn by the server whole, put in place of
+ * what was there (Drawn::payload()). A map's SVG is put back afterwards by
+ * whoever listens for `reports:drawn`.
+ *
+ * @param {Element} component The card.
+ * @param {Object}  values    `html`.
+ */
+export function updateDrawn( component, values ) {
+	const body = one( '.reports-drawn', component );
+
+	if ( ! body ) {
+		return;
+	}
+
+	body.replaceChildren( ...nodes( values.html || '' ) );
+	component.dispatchEvent(
+		new window.CustomEvent( 'reports:drawn', { bubbles: true } )
+	);
+}
+
+/**
  * Draw every component a refresh sent.
  *
  * @param {Document|Element} root          The page.
@@ -314,6 +361,8 @@ export function updateComponents( root, components, { icons, chart, table } ) {
 			elements.forEach( ( element ) =>
 				updateStatList( element, values )
 			);
+		} else if ( typeof values.html === 'string' ) {
+			elements.forEach( ( element ) => updateDrawn( element, values ) );
 		}
 	} );
 }

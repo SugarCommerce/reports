@@ -13,6 +13,8 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Reports\TileData;
+use SugarCommerce\Reports\Trend;
 
 /**
  * The row of figures across the top of a report.
@@ -83,9 +85,22 @@ trait TileRenderer {
                 <span class="reports-tile-label"><?php echo esc_html( $label ); ?></span>
             </div>
 
-            <div class="reports-tile-value">
-                <?php echo esc_html( $this->format_value( $value, $component['value_format'] ?? 'number', $component ) ); ?>
+            <?php
+            // Short, `£667k`, when the report or the tile asks and the
+            // figure is big; the exact one is its tooltip and what a
+            // screen reader reads.
+            $compact = TileData::compacts( $component, ! empty( $this->config['compact_tiles'] ) );
+            [ $exact, $short ] = TileData::figures( $value, $component, $compact );
+            ?>
+            <div class="reports-tile-value"<?php echo null === $short ? '' : ' title="' . esc_attr( $exact ) . '"'; ?>>
+                <?php echo TileData::value_html( $value, $component, $compact ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
             </div>
+
+            <?php
+            // The period's shape under the figure, when the callback gave
+            // one: the same buckets as the report's chart.
+            echo Trend::html( $data['trend'] ?? null, $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built.
+            ?>
 
             <?php if ( ! empty( $component['sparkline'] ) ) : ?>
                 <?php

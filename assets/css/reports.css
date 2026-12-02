@@ -811,7 +811,11 @@
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
-    margin-top: 10px;
+
+    /* Every tile in a row ends at the same line, trend or not: the space a
+       tile without one has is above its footer, not below it. */
+    margin-top: auto;
+    padding-top: 10px;
 }
 
 .reports-tile-change {
@@ -2552,4 +2556,507 @@ span.reports-row-sign {
     .reports-breakdown-share::after {
         content: ")";
     }
+}
+
+/* ==========================================================================
+   Tiles: short figures, trends, and a row to swipe on a phone
+   ========================================================================== */
+
+/* The period's shape under the figure: quiet, one colour, no axes. */
+.reports-tile-trend {
+    position: relative;
+    height: 30px;
+    margin: 10px 0 2px;
+}
+
+.reports-tile-trend svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.reports-trend-line {
+    fill: none;
+    stroke: var(--wp-admin-theme-color, #3858e9);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.85;
+}
+
+.reports-trend-area {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 9%, transparent);
+}
+
+.reports-trend-bar {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 32%, #fff);
+}
+
+.reports-trend-hit {
+    fill: transparent;
+}
+
+.reports-tile-trend--bars .reports-trend-hit:hover {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 10%, transparent);
+}
+
+.reports-trend-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--wp-admin-theme-color, #3858e9);
+    box-shadow: 0 0 0 2px #fff;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.reports-tile-trend--bars .reports-trend-dot {
+    display: none;
+}
+
+/* A phone: the tiles are one row to swipe through, each snapping into
+   place, with the next one showing at the edge to say there is more --
+   not eight tiles stacked four screens deep before the chart. */
+@media screen and (max-width: 600px) {
+    .reports-tiles-grid,
+    .reports-tiles-grid[class*="reports-tiles-columns-"] {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 2px;
+        padding: 2px 2px 8px;
+        scrollbar-width: none;
+    }
+
+    .reports-tiles-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .reports-tiles-grid > .reports-tile {
+        /* One and a half to a screen: a figure, its change and "Last 30
+           days" each on one line, and the next tile showing at the edge. */
+        flex: 0 0 calc((100% - 10px) / 1.6);
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+}
+
+/* ==========================================================================
+   Maps, rings and waterfalls (Drawn)
+
+   Drawn on the server whole; the stylesheet only colours them. Each sits
+   in the card a breakdown does.
+   ========================================================================== */
+
+.reports-drawn-wrapper {
+    container-type: inline-size;
+    box-sizing: border-box;
+    padding: 22px 24px 18px;
+    background: #fff;
+    border: 1px solid #e3e3e6;
+    border-radius: 12px;
+    box-shadow: 0 1px 0 rgba(17, 18, 20, 0.03);
+}
+
+.reports-drawn-title {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2124;
+}
+
+.reports-drawn-description {
+    margin: -10px 0 14px;
+    color: #646970;
+    font-size: 12.5px;
+}
+
+.reports-drawn-empty:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 30px 16px;
+    border-radius: 8px;
+    background: #f6f6f7;
+    font-size: 13.5px;
+    color: #5c5f66;
+    text-align: center;
+}
+
+/* --- Map --- */
+
+.reports-map-canvas {
+    aspect-ratio: 1000 / 440;
+}
+
+.reports-map-canvas svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.reports-map path {
+    fill: #e8e9ec;
+    stroke: #fff;
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+    transition: fill 0.15s;
+}
+
+/* Five steps of one hue, palest to darkest: the admin's colour, mixed. */
+.reports-map path[data-step="1"],
+.reports-map-scale i[data-step="1"] {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 16%, #fff);
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 16%, #fff);
+}
+
+.reports-map path[data-step="2"],
+.reports-map-scale i[data-step="2"] {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 34%, #fff);
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 34%, #fff);
+}
+
+.reports-map path[data-step="3"],
+.reports-map-scale i[data-step="3"] {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 54%, #fff);
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 54%, #fff);
+}
+
+.reports-map path[data-step="4"],
+.reports-map-scale i[data-step="4"] {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 76%, #fff);
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 76%, #fff);
+}
+
+.reports-map path[data-step="5"],
+.reports-map-scale i[data-step="5"] {
+    fill: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 100%, #000 12%);
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 100%, #000 12%);
+}
+
+.reports-map path:hover {
+    stroke: #1f2124;
+    stroke-width: 1;
+}
+
+.reports-map path.is-link {
+    cursor: pointer;
+}
+
+.reports-map-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-top: 14px;
+}
+
+.reports-map-figures {
+    margin: 0;
+    color: #5c5f66;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.reports-map-scale {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0;
+    color: #8a8d93;
+    font-size: 11px;
+}
+
+.reports-map-scale span:first-child {
+    margin-right: 4px;
+}
+
+.reports-map-scale span:last-child {
+    margin-left: 4px;
+}
+
+.reports-map-scale i {
+    width: 14px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+/* --- Ring --- */
+
+.reports-ring {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.reports-ring-figure {
+    position: relative;
+    flex: none;
+    width: 136px;
+    height: 136px;
+}
+
+.reports-ring-figure svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.reports-ring-track,
+.reports-ring-part {
+    fill: none;
+    stroke-width: 5;
+}
+
+.reports-ring-track {
+    stroke: #f0f0f1;
+}
+
+.reports-ring-part {
+    transition: opacity 0.15s;
+}
+
+.reports-ring.has-active .reports-ring-part:not(.is-active),
+.reports-ring.has-active .reports-ring-row:not(.is-active) {
+    opacity: 0.35;
+}
+
+.reports-ring-centre {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    pointer-events: none;
+    text-align: center;
+}
+
+.reports-ring-centre strong {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: #111214;
+    font-variant-numeric: tabular-nums;
+}
+
+.reports-ring-centre span {
+    margin-top: 2px;
+    color: #646970;
+    font-size: 11.5px;
+}
+
+.reports-ring-legend {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reports-ring-row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto 48px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid #f0f0f1;
+    font-size: 13px;
+    transition: opacity 0.15s;
+}
+
+.reports-ring-row:last-child {
+    border-bottom: 0;
+}
+
+.reports-ring-key {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.reports-ring-label {
+    min-width: 0;
+    color: #1f2124;
+}
+
+.reports-ring-note {
+    display: block;
+    color: #8a8d93;
+    font-size: 12px;
+}
+
+.reports-ring-value {
+    font-weight: 600;
+    color: #1f2124;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.reports-ring-share {
+    color: #646970;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+@container (max-width: 420px) {
+    .reports-ring {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .reports-ring-figure {
+        align-self: center;
+    }
+}
+
+/* --- Waterfall --- */
+
+.reports-waterfall {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reports-waterfall-row {
+    display: grid;
+    grid-template-columns: minmax(110px, 28%) minmax(0, 1fr) 44px minmax(92px, auto);
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 9px 0;
+    font-size: 13px;
+}
+
+.reports-waterfall-label {
+    color: #1f2124;
+}
+
+.reports-waterfall-note {
+    margin-left: 6px;
+    color: #8a8d93;
+    font-size: 12px;
+}
+
+.reports-waterfall-track {
+    position: relative;
+    height: 10px;
+    border-radius: 5px;
+    background: #f3f3f5;
+}
+
+.reports-waterfall-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 5px;
+    background: #b9bcc3;
+}
+
+.reports-waterfall-row--start .reports-waterfall-bar,
+.reports-waterfall-row--total .reports-waterfall-bar {
+    background: var(--wp-admin-theme-color, #3858e9);
+}
+
+.reports-waterfall-row--start .reports-waterfall-bar {
+    background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 45%, #fff);
+}
+
+.reports-waterfall-row--add .reports-waterfall-bar {
+    background: #6cc58a;
+}
+
+.reports-waterfall-value {
+    color: #1f2124;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.reports-waterfall-share {
+    color: #8a8d93;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.reports-waterfall-row--total {
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #e3e3e6;
+}
+
+.reports-waterfall-row--total .reports-waterfall-label,
+.reports-waterfall-row--total .reports-waterfall-value {
+    font-weight: 650;
+    font-size: 14px;
+}
+
+/* A narrow card: the bar under the words, full width. */
+@container (max-width: 440px) {
+    .reports-waterfall-row {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 6px 12px;
+    }
+
+    .reports-waterfall-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* --- The tooltip --- */
+
+.reports-tooltip {
+    position: fixed;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 240px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #1f2124;
+    box-shadow: 0 6px 20px rgba(17, 18, 20, 0.18);
+    color: #c8cad0;
+    font-size: 12px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.reports-tooltip[hidden] {
+    display: none;
+}
+
+.reports-tooltip-value {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A ring is shorter than the list it usually sits beside: in the middle
+   of its card, not hanging from the top of it. */
+.reports-ring-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.reports-ring-wrapper > .reports-drawn {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
 }

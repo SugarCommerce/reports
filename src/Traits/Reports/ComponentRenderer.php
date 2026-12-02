@@ -23,6 +23,7 @@ use SugarCommerce\Reports\Utils\Runtime;
 trait ComponentRenderer {
 
     use ChartRenderer;
+    use DrawnRenderer;
     use FunnelRenderer;
     use ProgressRenderer;
     use TableRenderer;
@@ -132,6 +133,12 @@ trait ComponentRenderer {
 
             case 'funnel':
                 $this->render_funnel( $component_id, $component );
+                break;
+
+            case 'map':
+            case 'ring':
+            case 'waterfall':
+                $this->render_drawn( $component_id, $component );
                 break;
 
             default:

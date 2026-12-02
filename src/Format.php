@@ -133,6 +133,105 @@ final class Format {
 	}
 
 	/**
+	 * The smallest figure a tile shortens: anything under it already fits.
+	 */
+	public const int COMPACT_FROM = 10000;
+
+	/**
+	 * A value shortened for a tile -- `£667k` for £667,007.35, `13.7k` for
+	 * 13,683 -- or null when it is short enough as it is.
+	 *
+	 * Three figures are kept, which is what a glance reads: `£12.3k`,
+	 * `£667k`, `£1.25M`. The suffixes are words, translated, so a site in
+	 * German can say `Tsd.` and `Mio.`; the number in front is written as
+	 * the site writes numbers, and money keeps its symbol where the
+	 * currency puts it. Only money and counts are shortened: a rate or a
+	 * sentence is printed as it was given.
+	 *
+	 * @param mixed  $value    The value, as a tile's callback gave it.
+	 * @param string $format   The tile's `value_format`.
+	 * @param string $currency Currency code, for money.
+	 *
+	 * @return string|null The short form, or null to print the exact one.
+	 */
+	public static function compact( $value, string $format, string $currency = 'USD' ): ?string {
+		if ( ! is_numeric( $value ) || ! in_array( $format, [ 'currency', 'number', 'integer' ], true ) ) {
+			return null;
+		}
+
+		$amount = 'currency' === $format
+			? self::minor_units( $value, $currency ) / ( 10 ** Currencies::decimals( $currency ) )
+			: (float) $value;
+
+		if ( abs( $amount ) < self::COMPACT_FROM ) {
+			return null;
+		}
+
+		$short = self::shortened( abs( $amount ) );
+
+		if ( 'currency' !== $format ) {
+			return ( $amount < 0 ? '-' : '' ) . $short;
+		}
+
+		// Where the currency puts its symbol, found by writing one whole
+		// unit and putting the short number where its "1" is: "£1" makes
+		// "£667k", "1 kr" makes "667k kr".
+		$places = Currencies::decimals( $currency );
+		$one    = Money::format( ( $amount < 0 ? -1 : 1 ) * ( 10 ** $places ), [
+			'currency' => $currency,
+			'compact'  => true,
+		] );
+		$at     = strpos( $one, '1' );
+
+		return false === $at ? $short : substr_replace( $one, $short, $at, 1 );
+	}
+
+	/**
+	 * A positive number of ten thousand or more in thousands, millions or
+	 * billions, to three figures, with its suffix.
+	 *
+	 * @param float $number The number.
+	 *
+	 * @return string "667k", "12.3k", "1.25M".
+	 */
+	private static function shortened( float $number ): string {
+		$units = [
+			/* translators: %s: a number of billions, as in "2.5B". */
+			[ 1e9, __( '%sB', 'sugarcommerce' ) ],
+			/* translators: %s: a number of millions, as in "1.25M". */
+			[ 1e6, __( '%sM', 'sugarcommerce' ) ],
+			/* translators: %s: a number of thousands, as in "667k". */
+			[ 1e3, __( '%sk', 'sugarcommerce' ) ],
+		];
+
+		foreach ( $units as $at => [ $size, $words ] ) {
+			$scaled   = $number / $size;
+			$decimals = $scaled < 10 ? 2 : ( $scaled < 100 ? 1 : 0 );
+			$rounded  = round( $scaled, $decimals );
+
+			if ( $scaled < 1 ) {
+				continue;
+			}
+
+			// 999,950 rounds to "1000k", which is "1M" in the next unit up.
+			if ( $rounded >= 1000 && $at > 0 ) {
+				[ $size, $words ] = $units[ $at - 1 ];
+				$rounded          = round( $number / $size, 2 );
+				$decimals         = 2;
+			}
+
+			// "12k", not "12.0k": the places only when they say something.
+			while ( $decimals > 0 && 0.0 === fmod( round( $rounded * ( 10 ** $decimals ) ), 10.0 ) ) {
+				--$decimals;
+			}
+
+			return sprintf( $words, number_format_i18n( $rounded, $decimals ) );
+		}
+
+		return number_format_i18n( $number );
+	}
+
+	/**
 	 * A change, with its sign.
 	 *
 	 * Null rather than zero when there is nothing to compare against: a

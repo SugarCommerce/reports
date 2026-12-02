@@ -12,10 +12,12 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\RestApi;
 
+use SugarCommerce\Reports\Drawn;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Pictures;
 use SugarCommerce\Reports\PreviousPeriod;
 use SugarCommerce\Reports\Registry;
+use SugarCommerce\Reports\TileData;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -122,6 +124,9 @@ trait ComponentData {
 
 		$components_data = [];
 
+		// Big figures shortened on the tiles, the exact one kept beside.
+		$compact = (bool) $report->get_config( 'compact_tiles', false );
+
 		foreach ( $all_components[ $tab ] as $component_id => $component ) {
 			$callback = $component['data_callback'] ?? null;
 			$type     = $component['type'] ?? 'unknown';
@@ -138,26 +143,7 @@ trait ComponentData {
 				// Format response based on component type
 				switch ( $type ) {
 					case 'tile':
-						$value = $raw_data['value'] ?? 0;
-
-						[ $change, $change_direction ] = Format::tile_change( (array) $raw_data );
-
-						// Format value
-						$format    = $component['value_format'] ?? 'number';
-						$currency  = $component['currency'] ?? 'USD';
-						$formatted = self::format_value_for_api( $value, $format, $currency );
-
-						$components_data[ $component_id ] = [
-							'type'             => 'tile',
-							'value'            => $value,
-							'formatted_value'  => $formatted,
-							'change'           => $change,
-							'change_direction' => $change_direction,
-							// Written here, as the page wrote it, so a refresh
-							// says "40,3%" on a German site and not "40.3%".
-							'formatted_change' => null !== $change && is_numeric( $change ) ? Format::change_size( (float) $change ) : null,
-							'change_tone'      => is_string( $change_direction ) ? Format::tone( $change_direction, (string) ( $component['rising'] ?? 'good' ) ) : null,
-						];
+						$components_data[ $component_id ] = TileData::payload( $raw_data, $component, $compact );
 						break;
 
 					case 'chart':
@@ -202,7 +188,8 @@ trait ComponentData {
 						break;
 
 					default:
-						$components_data[ $component_id ] = [
+						// A map, a ring or a waterfall arrives drawn.
+						$components_data[ $component_id ] = Drawn::is( $type ) ? Drawn::payload( $type, $raw_data, $component ) : [
 							'type' => $type,
 							'data' => $raw_data,
 						];
@@ -231,23 +218,7 @@ trait ComponentData {
 				$full_tile_id = $component_id . '_' . $tile_id;
 
 				try {
-					$raw_data       = call_user_func( $tile_callback, $date_range, $tile );
-					$value = $raw_data['value'] ?? 0;
-
-					[ $change, $change_direction ] = Format::tile_change( (array) $raw_data );
-
-					// Format value
-					$format    = $tile['value_format'] ?? 'number';
-					$currency  = $tile['currency'] ?? 'USD';
-					$formatted = self::format_value_for_api( $value, $format, $currency );
-
-					$components_data[ $full_tile_id ] = [
-						'type'             => 'tile',
-						'value'            => $value,
-						'formatted_value'  => $formatted,
-						'change'           => $change,
-						'change_direction' => $change_direction,
-					];
+					$components_data[ $full_tile_id ] = TileData::payload( call_user_func( $tile_callback, $date_range, $tile ), $tile, $compact );
 				} catch ( Throwable $e ) {
 					$components_data[ $full_tile_id ] = [
 						'type'  => 'tile',
