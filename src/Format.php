@@ -186,17 +186,7 @@ final class Format {
 	 * @return string Inline SVG at 16px, escaped, or '' for a URL or nothing.
 	 */
 	public static function row_glyph( mixed $value ): string {
-		if ( ! Icons::is_set_value( $value ) ) {
-			return '';
-		}
-
-		return self::icon(
-			$value,
-			[
-				'size'  => 16,
-				'class' => 'reports-row-icon',
-			]
-		);
+		return Pictures::glyph( $value );
 	}
 
 	/**

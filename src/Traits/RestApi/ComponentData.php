@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\RestApi;
 
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Reports\Pictures;
 use SugarCommerce\Reports\Registry;
 use Throwable;
 use WP_Error;
@@ -181,8 +182,9 @@ trait ComponentData {
 
 					case 'stat_list':
 						$components_data[ $component_id ] = [
-							'type' => 'stat_list',
-							'rows' => self::stat_rows( (array) ( $raw_data['rows'] ?? $raw_data ?? [] ), $component ),
+							'type'        => 'stat_list',
+							'rows'        => self::stat_rows( (array) ( $raw_data['rows'] ?? $raw_data ?? [] ), $component ),
+							'icon_before' => 'label' === ( $component['icon_before'] ?? 'value' ) ? 'label' : 'value',
 						];
 						break;
 
@@ -370,8 +372,7 @@ trait ComponentData {
 				'label'           => wp_kses_post( (string) ( $row['label'] ?? '' ) ),
 				'width'           => round( ( $value / $largest ) * 100, 2 ),
 				'url'             => esc_url_raw( (string) ( $row['url'] ?? '' ) ),
-				'icon'            => esc_url_raw( (string) ( $row['icon'] ?? '' ) ),
-				'icon_html'       => Format::row_glyph( $row['icon'] ?? '' ),
+				...Pictures::payload( $row, Pictures::size( $component ) ),
 				'share'           => Format::share( $row, $value, $total ),
 				'formatted_value' => Format::value( $row['value'] ?? 0, $format, $currency ),
 			];
@@ -400,8 +401,7 @@ trait ComponentData {
 
 			$payload[] = [
 				'label'           => wp_kses_post( (string) ( $row['label'] ?? '' ) ),
-				'icon'            => esc_url_raw( (string) ( $row['icon'] ?? '' ) ),
-				'icon_html'       => Format::row_glyph( $row['icon'] ?? '' ),
+				...Pictures::payload( $row, Pictures::size( $component ) ),
 				'formatted_value' => Format::value(
 					$row['value'] ?? '',
 					(string) ( $row['format'] ?? $component['value_format'] ?? 'number' ),
@@ -489,7 +489,7 @@ trait ComponentData {
 				);
 			}
 
-			$formatted[] = $cells;
+			$formatted[] = Pictures::cells( $cells, (array) $row, $component );
 		}
 
 		return $formatted;

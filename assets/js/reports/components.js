@@ -14,13 +14,15 @@ import { all, make, nodes, one, quoted } from '../lib/dom';
 /**
  * The small picture a row can carry.
  *
- * A flag, a thumbnail, a logo: the row gives its URL as `icon` and the
- * element is built here, attribute by attribute, the same one the page was
- * drawn with (ProgressRenderer::row_icon()) -- its URL came from a callback
- * this script knows nothing about, and an attribute set this way cannot be
- * talked out of. Decoration, with the words beside it, so the alternative
- * text is empty. A row that names an icon arrives with it drawn, as inline
- * SVG the server built and escaped, and that is inserted as it is.
+ * A flag, a logo, a thumbnail: the row gives its URL as `icon`, or as
+ * `thumbnail` for a picture of the thing itself, cropped to a rounded
+ * square, and the element is built here, attribute by attribute, `icon_size`
+ * square, the same one the page was drawn with (Pictures::row()) -- its URL
+ * came from a callback this script knows nothing about, and an attribute set
+ * this way cannot be talked out of. Decoration, with the words beside it, so
+ * the alternative text is empty. A row that names an icon -- or a thumbnail
+ * placeholder, an icon on a grey tile -- arrives with it drawn, as inline SVG
+ * the server built and escaped, and that is inserted as it is.
  *
  * @param {Object} row A breakdown or stat list row.
  * @return {Node[]} The picture, or nothing.
@@ -30,15 +32,23 @@ export function rowIcon( row ) {
 		return nodes( row.icon_html );
 	}
 
-	if ( ! row.icon ) {
+	const url = row.thumbnail || row.icon;
+
+	if ( ! url ) {
 		return [];
 	}
 
-	const image = make( 'img', 'reports-row-icon' );
+	const size = String( parseInt( row.icon_size, 10 ) || 16 );
+	const image = make(
+		'img',
+		row.thumbnail
+			? 'reports-row-icon reports-row-thumb'
+			: 'reports-row-icon'
+	);
 
-	image.setAttribute( 'src', row.icon );
-	image.setAttribute( 'width', '16' );
-	image.setAttribute( 'height', '16' );
+	image.setAttribute( 'src', url );
+	image.setAttribute( 'width', size );
+	image.setAttribute( 'height', size );
 	image.setAttribute( 'alt', '' );
 	image.setAttribute( 'loading', 'lazy' );
 	image.setAttribute( 'decoding', 'async' );
@@ -199,7 +209,8 @@ export function updateBreakdown( component, values ) {
 }
 
 /**
- * A stat list's rows: a label and a figure, with the row's icon.
+ * A stat list's rows: a label and a figure, with the row's icon before the
+ * figure, or before the label for a list that says `icon_before: 'label'`.
  *
  * @param {Element} component The stat list wrapper.
  * @param {Object}  values    `rows`.
@@ -215,13 +226,20 @@ export function updateStatList( component, values ) {
 
 	rows.forEach( ( row ) => {
 		const item = make( 'div', 'reports-stat-row' );
+		const term = document.createElement( 'dt' );
 		const figure = document.createElement( 'dd' );
+		const icon = rowIcon( row );
+		const beforeLabel = values.icon_before === 'label';
 
+		term.append(
+			...( beforeLabel ? icon : [] ),
+			document.createTextNode( row.label || '' )
+		);
 		figure.append(
-			...rowIcon( row ),
+			...( beforeLabel ? [] : icon ),
 			document.createTextNode( row.formatted_value || '' )
 		);
-		item.append( make( 'dt', '', row.label || '' ), figure );
+		item.append( term, figure );
 
 		list?.append( item );
 	} );

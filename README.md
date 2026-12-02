@@ -391,8 +391,53 @@ draws nothing.
   keeps a tile's icon box hidden -- a tile is a number and its change -- so
   it is there for a stylesheet that shows it.
 * A breakdown or stat list row's `icon` is a picture's URL (a flag, a
-  thumbnail) or a `set:name` icon, drawn at 16px before the label. A bare
-  word there is a relative URL, not a Dashicon.
+  logo) or a `set:name` icon, drawn as it is at 16px before the label of a
+  breakdown and before the value of a stat list. A bare word there is a
+  relative URL, not a Dashicon.
+* A row's `thumbnail` is a picture of the thing itself -- a product's photo
+  -- cropped to a square with rounded corners, and drawn in place of its
+  `icon`. A `set:name` there is the placeholder for a thing with no picture:
+  that icon on a grey tile the same size, so every row has a picture and
+  the names line up.
+* A breakdown's or stat list's `icon_size` is how big its row pictures are,
+  in pixels: 16 unless it says, 12 to 48.
+* A stat list's `icon_before` is `value` (the default) or `label`: a list
+  whose every row has a picture -- a calendar beside "Best day" -- puts them
+  before the labels, where they make a column.
+* A table column's `thumbnail` names the row key holding a thumbnail (a URL
+  or a `set:name` placeholder) to draw at 24px before that cell.
+
+Every picture is decorative (`alt=""`), has its width and height stated so
+nothing moves when it loads, and is loaded lazily.
+
+```php
+'top_products' => [
+	'type'          => 'breakdown',
+	'icon_size'     => 24,
+	'data_callback' => static fn(): array => [
+		'rows' => [
+			[ 'label' => 'Keys', 'value' => 4900, 'thumbnail' => 'https://example.com/keys.jpg' ],
+			[ 'label' => 'Drums', 'value' => 2900, 'thumbnail' => 'heroicons-outline:cube' ],
+		],
+	],
+],
+'glance'       => [
+	'type'          => 'stat_list',
+	'icon_before'   => 'label',
+	'data_callback' => static fn(): array => [
+		'rows' => [
+			[ 'label' => 'Best day', 'value' => 'Tuesday', 'format' => 'text', 'icon' => 'heroicons-outline:calendar' ],
+		],
+	],
+],
+'best_sellers' => [
+	'type'          => 'table',
+	'columns'       => [ 'title' => [ 'label' => 'Product', 'thumbnail' => 'image' ] ],
+	'data_callback' => static fn(): array => [
+		'rows' => [ [ 'title' => 'Keys', 'image' => 'https://example.com/keys.jpg' ] ],
+	],
+],
+```
 * The library's own -- the arrow beside a change, the caret on the date
   picker, the calendar under the exports and the empty screen's chart -- are
   Heroicons outline.

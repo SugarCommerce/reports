@@ -146,6 +146,33 @@ describe( 'a tile', () => {
 } );
 
 describe( "a row's icon", () => {
+	test( 'a thumbnail is a rounded picture of the size the row says, before its icon', () => {
+		const [ image ] = rowIcon( {
+			thumbnail: 'https://example.test/keys.jpg',
+			icon: 'https://example.test/ignored.svg',
+			icon_size: 24,
+		} );
+
+		expect( image.outerHTML ).toBe(
+			'<img class="reports-row-icon reports-row-thumb" src="https://example.test/keys.jpg" width="24" height="24" alt="" loading="lazy" decoding="async">'
+		);
+	} );
+
+	test( 'an icon is drawn at the size the row says, 16 when it says none', () => {
+		expect(
+			rowIcon( {
+				icon: 'https://example.test/jp.svg',
+				icon_size: 24,
+			} )[ 0 ].width
+		).toBe( 24 );
+		expect(
+			rowIcon( {
+				icon: 'https://example.test/jp.svg',
+				icon_size: 'x',
+			} )[ 0 ].width
+		).toBe( 16 );
+	} );
+
 	test( 'a named icon is the markup the server drew', () => {
 		const [ svg ] = rowIcon( {
 			icon: 'https://example.test/ignored.svg',
@@ -171,7 +198,9 @@ describe( "a row's icon", () => {
 	} );
 
 	test( 'neither is nothing', () => {
-		expect( rowIcon( { icon: '', icon_html: '' } ) ).toEqual( [] );
+		expect( rowIcon( { icon: '', icon_html: '', thumbnail: '' } ) ).toEqual(
+			[]
+		);
 		expect( rowIcon( {} ) ).toEqual( [] );
 	} );
 } );
@@ -245,6 +274,33 @@ describe( 'a stat list', () => {
 		);
 		expect( document.querySelector( '.reports-empty' ).hidden ).toBe(
 			true
+		);
+	} );
+
+	test( 'a list that asks puts each icon before its label', () => {
+		document.body.innerHTML =
+			'<div id="c"><dl class="reports-stat-list"></dl><p class="reports-empty">None.</p></div>';
+
+		updateStatList( document.querySelector( '#c' ), {
+			icon_before: 'label',
+			rows: [
+				{
+					label: 'Best day',
+					icon_html: '<svg class="i"></svg>',
+					formatted_value: 'Tuesday',
+				},
+				{
+					label: 'Best seller',
+					thumbnail: 'https://example.test/keys.jpg',
+					icon_size: 16,
+					formatted_value: 'Keys',
+				},
+			],
+		} );
+
+		expect( document.querySelector( '.reports-stat-list' ).innerHTML ).toBe(
+			'<div class="reports-stat-row"><dt><svg class="i"></svg>Best day</dt><dd>Tuesday</dd></div>' +
+				'<div class="reports-stat-row"><dt><img class="reports-row-icon reports-row-thumb" src="https://example.test/keys.jpg" width="16" height="16" alt="" loading="lazy" decoding="async">Best seller</dt><dd>Keys</dd></div>'
 		);
 	} );
 

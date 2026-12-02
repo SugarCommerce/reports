@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Reports\Pictures;
+
 /**
  * The tables inside a report, which are not list tables.
  *
@@ -143,7 +145,7 @@ trait TableRenderer {
                                     }
                                     ?>
                                     <td data-column="<?php echo esc_attr( $column_key ); ?>">
-                                        <?php echo wp_kses_post( $cell_value ); ?>
+                                        <?php echo Pictures::cell( wp_kses_post( (string) $cell_value ), (array) $row, $column ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the cell through wp_kses_post(), and its thumbnail built and escaped by Pictures. ?>
                                     </td>
                                 <?php endforeach; ?>
                                 <?php if ( ! empty( $row_actions ) ) : ?>

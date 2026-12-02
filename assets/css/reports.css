@@ -1558,6 +1558,19 @@
 /* --- Breakdown --- */
 
 .reports-breakdown {
+    display: grid;
+
+    /* Label, bar, then the figure with its share in brackets after it:
+       "£593.83 (27.3%)". The share is printed before the value in the
+       markup and placed after it here, close up, so the two read as one
+       figure rather than as two columns of numbers. The label takes what
+       it needs up to about half the row; the bar takes what is left.
+
+       The columns are the list's and every row takes them (subgrid), so
+       the bars start and end at one place down the card and the figures
+       line up, however long each one is. */
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto auto;
+    column-gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1565,15 +1578,9 @@
 
 .reports-breakdown-row {
     display: grid;
-
-    /* Label, bar, then the figure with its share in brackets after it:
-       "£593.83 (27.3%)". The share is printed before the value in the
-       markup and placed after it here, close up, so the two read as one
-       figure rather than as two columns of numbers. The label takes what
-       it needs up to about half the row; the bar takes what is left. */
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: 12px;
     row-gap: 0;
     margin: 0;
     padding: 9px 0;
@@ -1616,6 +1623,52 @@ svg.reports-row-icon {
 
 .rtl .reports-row-icon {
     margin: -2px 0 0 6px;
+}
+
+/* A thumbnail is a picture of the thing itself, so unlike a mark it is
+   cropped to a square and its corners rounded, as a list table's are. Its
+   edge is a hairline ring that follows the corners. */
+img.reports-row-thumb {
+    object-fit: cover;
+    border-radius: 20%;
+    filter: none;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* And a thing with no picture: its icon on a grey tile the same size, the
+   tile being the icon's own box, inset by the padding it was drawn with. */
+svg.reports-row-thumb {
+    box-sizing: border-box;
+    border-radius: 20%;
+    background: #eef2f7;
+    color: #8a94a6;
+}
+
+/* The pictures of a stat list that puts them before its labels. */
+.reports-stat-row dt .reports-row-icon {
+    margin-top: -2px;
+}
+
+/* A table cell with a thumbnail: the picture, then what the cell says,
+   which wraps beside it rather than underneath. Never so narrow that a
+   name stands a word to a line beside its picture: on a phone the table
+   scrolls sideways sooner instead. */
+.reports-cell-thumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 12rem;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.reports-cell-thumb .reports-row-icon {
+    flex: none;
+    margin: 0;
+}
+
+.reports-cell-thumb-text {
+    min-width: 0;
 }
 
 .reports-breakdown-track {
@@ -2303,7 +2356,7 @@ svg.reports-row-icon {
    ========================================================================== */
 
 @container (max-width: 380px) {
-    .reports-breakdown-row {
+    .reports-breakdown {
         grid-template-columns: minmax(0, 1fr) auto auto;
     }
 

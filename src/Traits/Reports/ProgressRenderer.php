@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Reports\Pictures;
 
 /**
  * Two shapes that a chart is the wrong answer to.
@@ -245,6 +246,7 @@ trait ProgressRenderer {
 		$values   = array_map( static fn( $row ): float => (float) ( ( (array) $row )['value'] ?? 0 ), $rows );
 		$largest  = max( $values ) ?: 1.0;
 		$total    = array_sum( $values ) ?: 1.0;
+		$size     = Pictures::size( $component );
 
 		foreach ( $rows as $row ) {
 			$row = (array) $row;
@@ -271,7 +273,7 @@ trait ProgressRenderer {
 				'<span class="reports-breakdown-share">%s</span>' .
 				'<span class="reports-breakdown-value">%s</span></li>',
 				// Escaped where it is built, and empty for a row without one.
-				self::row_icon( $row ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				Pictures::row( $row, $size ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				// A row with somewhere to go is a link to it: the name of a
 				// product is the obvious thing to press to see the product.
 				empty( $row['url'] )
@@ -283,40 +285,6 @@ trait ProgressRenderer {
 				esc_html( Format::value( $row['value'] ?? 0, $format, $currency ) )
 			);
 		}
-	}
-
-	/**
-	 * The small picture a row can carry: a country's flag, a product's
-	 * thumbnail, the logo of where a visit came from.
-	 *
-	 * A row's label and value are escaped, so a picture cannot arrive inside
-	 * either, and letting markup through for the sake of one image would be
-	 * letting everything through. So the row says where the picture is --
-	 * `icon`, a URL -- and the image is written here: before the label of a
-	 * breakdown row, before the value of a stat row. It is decoration, the
-	 * words beside it already saying what it shows, so its alternative text
-	 * is empty; and its size is stated, so the row does not move when it
-	 * arrives. reports.js builds the same element after a refresh.
-	 *
-	 * `icon` can name an icon instead of a picture -- `heroicons-outline:globe-alt`
-	 * -- which is drawn as inline SVG at the same 16px.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string The image, escaped, or nothing for a row without one.
-	 */
-	private static function row_icon( array $row ): string {
-		$glyph = Format::row_glyph( $row['icon'] ?? '' );
-
-		if ( '' !== $glyph ) {
-			return $glyph;
-		}
-
-		$url = esc_url( (string) ( $row['icon'] ?? '' ) );
-
-		return '' === $url
-			? ''
-			: sprintf( '<img class="reports-row-icon" src="%s" width="16" height="16" alt="" loading="lazy" decoding="async" />', $url );
 	}
 
 	/**
@@ -373,16 +341,24 @@ trait ProgressRenderer {
 		$rows = [] === $rows ? (array) ( $component['rows'] ?? [] ) : $rows;
 
 		$currency = (string) ( $component['currency'] ?? 'USD' );
+		$size     = Pictures::size( $component );
+
+		// Before the value, unless the list says otherwise: in "Top
+		// country: Japan" the flag is Japan's, not the question's. A list
+		// whose every row has a picture -- a calendar beside "Best day" --
+		// puts them before the labels, where they make a column.
+		$before_label = 'label' === ( $component['icon_before'] ?? 'value' );
 
 		foreach ( $rows as $row ) {
-			$row = (array) $row;
+			$row     = (array) $row;
+			$picture = Pictures::row( $row, $size );
 
 			printf(
-				'<div class="reports-stat-row"><dt>%s</dt><dd>%s%s</dd></div>',
+				'<div class="reports-stat-row"><dt>%s%s</dt><dd>%s%s</dd></div>',
+				// Escaped where they are built, and empty for a row without one.
+				$before_label ? $picture : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				esc_html( (string) ( $row['label'] ?? '' ) ),
-				// Before the value and not the term: in "Top country: Japan"
-				// the flag is Japan's, not the question's.
-				self::row_icon( $row ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$before_label ? '' : $picture, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				esc_html(
 					Format::value(
 						$row['value'] ?? '',
