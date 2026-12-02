@@ -12,196 +12,75 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Exports\Exports;
 use SugarCommerce\Reports\RestApi;
-use SugarCommerce\Text\Csv;
-use SugarCommerce\Reports\Utils\Runtime;
 
 /**
- * Trait ExportHandler
+ * A report's exports, handed to sugarcommerce/exports.
  *
- * Handles batched CSV export functionality with progress tracking.
+ * The report keeps the cards -- the title, the description, the filters, the
+ * period under them all -- and says what a row is; the exports library
+ * writes the file, a batch at a time from the browser or in the background,
+ * deletes what nobody finished and hands the file over. An export here is
+ * registered there as `{report}-{export}`, with the report's capability.
+ *
+ * Its callbacks are called as they always were: `total_callback` with the
+ * period and the filters, `data_callback` with those and `offset`, `limit`
+ * and `after`, and `filename` with the period and the export's
+ * configuration.
  */
 trait ExportHandler {
 
 	use ExportForm;
 
 	/**
-	 * Get export directory path.
+	 * The name the exports library knows one of this report's exports by.
+	 *
+	 * @param string $export_id The export's key on this report.
 	 *
 	 * @return string
 	 */
-	public function get_export_dir(): string {
-		$upload_dir = wp_upload_dir();
-		$export_dir = trailingslashit( $upload_dir['basedir'] ) . Runtime::key( 'exports' );
-
-		if ( ! file_exists( $export_dir ) ) {
-			wp_mkdir_p( $export_dir );
-			file_put_contents( $export_dir . '/.htaccess', "deny from all\n" );
-			file_put_contents( $export_dir . '/index.php', '<?php // Silence is golden' );
-		}
-
-		return $export_dir;
+	public function export_key( string $export_id ): string {
+		return $this->id . '-' . sanitize_key( $export_id );
 	}
 
 	/**
-	 * Get export file path.
+	 * Hand an export to the exports library.
 	 *
-	 * @param string $export_id Export ID.
-	 *
-	 * @return string
-	 */
-	public function get_export_path( string $export_id ): string {
-		return $this->get_export_dir() . '/' . $export_id . '.csv';
-	}
-
-	/**
-	 * Get download URL for export.
-	 *
-	 * @param string $export_id Export ID.
-	 *
-	 * @return string
-	 */
-	public function get_download_url( string $export_id ): string {
-		return add_query_arg( [
-			'export_token' => $export_id,
-			'_wpnonce'     => wp_create_nonce( 'wp_rest' ),
-		], rest_url( RestApi::rest_namespace() . '/export/download' ) );
-	}
-
-	/**
-	 * Write one row, with every cell defused.
-	 *
-	 * A CSV is a text file until somebody opens it in Excel, at which point a
-	 * cell beginning `=`, `+`, `-`, `@` or `|` is a formula and runs. An exported
-	 * customer name of `=HYPERLINK("http://evil.test","Click")` becomes a
-	 * link in whoever's spreadsheet, and the more interesting formulas reach
-	 * the filesystem or the network. The data came out of a database that
-	 * anybody with a checkout form can write to.
-	 *
-	 * sugarcommerce/text writes the row: a leading apostrophe on a cell that
-	 * would run, a number left a number so a column of refunds still sums,
-	 * and quotes RFC 4180's way with no backslash escape.
-	 *
-	 * @param resource $handle An open file.
-	 * @param array    $row    The cells.
+	 * @param string               $key    The export's key on this report.
+	 * @param array<string, mixed> $export Its configuration, normalized.
 	 *
 	 * @return void
 	 */
-	private static function write_csv_row( $handle, array $row ): void {
-		Csv::write( $handle, [ array_values( $row ) ] );
-	}
+	protected function register_export( string $key, array $export ): void {
+		$report = $this;
 
-	/**
-	 * Write batch data to CSV file.
-	 *
-	 * @param string $file_path      File path to write to.
-	 * @param array  $data           Data rows to write.
-	 * @param bool   $is_first_batch Whether this is the first batch.
-	 * @param array  $headers        Optional column headers mapping.
-	 *
-	 * @return bool Success status.
-	 */
-	public function write_csv_batch( string $file_path, array $data, bool $is_first_batch, array $headers = [] ): bool {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
-		$fp = fopen( $file_path, $is_first_batch ? 'w' : 'a' );
+		Exports::register(
+			$this->export_key( $key ),
+			[
+				'title'      => (string) ( $export['title'] ?? $key ),
+				'capability' => (string) $this->get_config( 'capability', 'manage_options' ),
+				'columns'    => (array) ( $export['headers'] ?? [] ),
+				'batch_size' => (int) ( $export['batch_size'] ?? 0 ) > 0 ? (int) $export['batch_size'] : RestApi::BATCH_SIZE,
+				'count'      => $export['total_callback'] ?? null,
+				'rows'       => $export['data_callback'] ?? null,
+				'background' => (bool) ( $export['background'] ?? true ),
 
-		if ( ! $fp ) {
-			return false;
-		}
+				// The period and the card's filters, from what the card
+				// sent: resolved once, as it starts, the way the screen
+				// resolves them, and kept for every batch after.
+				'args'       => static fn( array $given ): array => [
+					'date_range' => RestApi::date_range( $given, $report ),
+					'filters'    => RestApi::sanitize_filters( $given['filters'] ?? [] ),
+				],
 
-		// Add BOM for Excel UTF-8 compatibility on first batch
-		if ( $is_first_batch ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
-			fwrite( $fp, Csv::BOM );
-		}
+				'filename'   => static function ( array $args ) use ( $key, $export ): string {
+					$name = $export['filename'] ?? $key;
 
-		// Write headers on first batch
-		if ( $is_first_batch && ! empty( $data ) ) {
-			$first_row = reset( $data );
-
-			if ( ! empty( $headers ) ) {
-				// Use custom headers, maintaining the order of the data keys
-				$header_row = [];
-				foreach ( array_keys( $first_row ) as $key ) {
-					$header_row[] = $headers[ $key ] ?? $key;
-				}
-				self::write_csv_row( $fp, $header_row );
-			} else {
-				// Fall back to using keys as headers
-				self::write_csv_row( $fp, array_keys( $first_row ) );
-			}
-		}
-
-		// Write data rows
-		foreach ( $data as $row ) {
-			if ( is_array( $row ) ) {
-				self::write_csv_row( $fp, array_values( $row ) );
-			}
-		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- an export appended a batch at a time; WP_Filesystem only writes whole files, so each batch would rewrite everything before it.
-		fclose( $fp );
-
-		return true;
-	}
-
-	/**
-	 * Clean up old export files and transients.
-	 *
-	 * @return void
-	 */
-	public function cleanup_exports(): void {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		WP_Filesystem();
-		global $wp_filesystem;
-
-		$export_dir = $this->get_export_dir();
-		$expired    = time() - HOUR_IN_SECONDS;
-
-		// Clean up old files
-		if ( $wp_filesystem->exists( $export_dir ) && $wp_filesystem->is_dir( $export_dir ) ) {
-			$files = $wp_filesystem->dirlist( $export_dir );
-
-			if ( $files ) {
-				foreach ( $files as $file ) {
-					if ( $file['type'] !== 'f' || ! str_ends_with( $file['name'], '.csv' ) ) {
-						continue;
-					}
-
-					$file_path = trailingslashit( $export_dir ) . $file['name'];
-					$file_time = $wp_filesystem->mtime( $file_path );
-
-					if ( $file_time && $file_time < $expired ) {
-						$wp_filesystem->delete( $file_path );
-					}
-				}
-			}
-		}
-
-		// Clean up expired transients
-		global $wpdb;
-
-		$like = $wpdb->esc_like( '_transient_' . Runtime::key( 'export' ) . '_' ) . '%';
-
-		// Enumerating this build's own export transients has no API: there is
-		// no "list transients by prefix". The result is the cleanup worklist
-		// itself, so caching it would defeat the sweep.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$transients = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$like
-			)
+					return (string) ( is_callable( $name ) ? call_user_func( $name, (array) ( $args['date_range'] ?? [] ), $export ) : $name );
+				},
+			]
 		);
-
-		foreach ( $transients as $transient ) {
-			$export_id = str_replace( '_transient_' . Runtime::key( 'export' ) . '_', '', $transient );
-			$config    = get_transient( Runtime::key( 'export' ) . '_' . $export_id );
-
-			if ( ! $config || ! isset( $config['file_path'] ) || ! $wp_filesystem->exists( $config['file_path'] ) ) {
-				delete_transient( Runtime::key( 'export' ) . '_' . $export_id );
-			}
-		}
 	}
 
 	/**

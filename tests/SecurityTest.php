@@ -47,31 +47,6 @@ final class SecurityTest extends TestCase {
 	}
 
 	/**
-	 * An export is its starter's: another user with the capability, handed
-	 * the link, gets nothing.
-	 *
-	 * The download link carries the token in its query string, so it ends
-	 * up in browser history and server logs. Anyone who could read the
-	 * report could take the file with it.
-	 */
-	public function test_an_export_belongs_to_the_user_who_started_it(): void {
-		new Reports( 'takings', [ 'capability' => 'view_takings', 'components' => [ 'total' => [ 'type' => 'tile' ] ] ] );
-
-		set_transient( Runtime::key( 'export' ) . '_a-token', [ 'report_id' => 'takings', 'user_id' => 7 ] );
-
-		$GLOBALS['rp_caps'] = [ 'view_takings' ];
-
-		$GLOBALS['rp_user_id'] = 7;
-		$this->assertTrue( RestApi::check_batch_permissions( $this->request( [ 'export_token' => 'a-token' ] ) ) );
-
-		$GLOBALS['rp_user_id'] = 8;
-		$refused               = RestApi::check_batch_permissions( $this->request( [ 'export_token' => 'a-token' ] ) );
-
-		$this->assertInstanceOf( \WP_Error::class, $refused );
-		$this->assertSame( 403, $refused->get_error_data()['status'] ?? null );
-	}
-
-	/**
 	 * A failing callback's message stays on the server.
 	 *
 	 * It is the consumer's exception -- a database error with its query, a

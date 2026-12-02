@@ -13,11 +13,11 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports;
 
 use SugarCommerce\Dates\Site;
+use SugarCommerce\Exports\Export;
 use SugarCommerce\Reports\Utils\Runtime;
 use Throwable;
 use WP_REST_Request;
 use SugarCommerce\Reports\Traits\RestApi\ComponentData;
-use SugarCommerce\Reports\Traits\RestApi\ExportEndpoints;
 use SugarCommerce\Reports\Traits\RestApi\Permissions;
 use SugarCommerce\Reports\Traits\RestApi\Preferences;
 use SugarCommerce\Reports\Traits\RestApi\Routes;
@@ -25,12 +25,12 @@ use SugarCommerce\Reports\Traits\RestApi\Routes;
 /**
  * Class RestApi
  *
- * Handles REST API endpoints for reports including batched exports.
+ * Handles REST API endpoints for reports. Exports have their own, in
+ * sugarcommerce/exports.
  */
 class RestApi {
 
 	use ComponentData;
-	use ExportEndpoints;
 	use Permissions;
 	use Preferences;
 	use Routes;
@@ -67,29 +67,15 @@ class RestApi {
 	}
 
 	/**
-	 * Get the transient key holding an export session.
-	 *
-	 * Prefixed per build so one plugin's copy cannot read, serve or delete
-	 * another plugin's export session.
-	 *
-	 * @param string $export_token Export token.
-	 *
-	 * @return string
-	 */
-	private static function export_key( string $export_token ): string {
-		return Runtime::key( 'export' ) . '_' . $export_token;
-	}
-
-	/**
 	 * Whether the API has been registered.
 	 */
 	private static bool $registered = false;
 
 	/**
 	 * Rows an export writes per request, unless its config says
-	 * `batch_size`.
+	 * `batch_size`: the exports library's own.
 	 */
-	const BATCH_SIZE = 1000;
+	const BATCH_SIZE = Export::BATCH_SIZE;
 
 /**
 	 * Get date range from request parameters.
@@ -100,9 +86,28 @@ class RestApi {
 	 * @return array Date range with UTC and local representations.
 	 */
 	protected static function get_date_range_from_request( WP_REST_Request $request, Reports $report ): array {
-		$preset     = $request->get_param( 'date_preset' );
-		$date_start = $request->get_param( 'date_start' );
-		$date_end   = $request->get_param( 'date_end' );
+		return self::date_range(
+			[
+				'date_preset' => $request->get_param( 'date_preset' ),
+				'date_start'  => $request->get_param( 'date_start' ),
+				'date_end'    => $request->get_param( 'date_end' ),
+			],
+			$report
+		);
+	}
+
+	/**
+	 * The period a request, or an export's card, asks for.
+	 *
+	 * @param array<string, mixed> $given   `date_preset`, `date_start` and `date_end`.
+	 * @param Reports              $report  The report instance.
+	 *
+	 * @return array Date range with UTC and local representations.
+	 */
+	public static function date_range( array $given, Reports $report ): array {
+		$preset     = $given['date_preset'] ?? null;
+		$date_start = $given['date_start'] ?? null;
+		$date_end   = $given['date_end'] ?? null;
 
 		// Use default preset if none specified
 		if ( empty( $preset ) ) {

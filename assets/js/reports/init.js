@@ -79,7 +79,7 @@ export function initReports(
 	followShares( root );
 	bindSorting( root );
 	bindPaging( root, t );
-	bindExports( root, { rest, url, preset, href, navigate, t } );
+	bindExports( root, { preset, href } );
 	on( root, 'click', '.reports-refresh-button', ( event ) => {
 		event.preventDefault();
 		refresh.refresh();

@@ -1214,51 +1214,6 @@
     width: 100%;
 }
 
-.reports-export-button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-
-.reports-export-button .dashicons {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-}
-
-.reports-export-progress {
-    margin-top: 12px;
-    display: none;
-}
-
-.reports-export-progress-bar {
-    height: 8px;
-    background: #e5e5e5;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 4px;
-}
-
-.reports-export-progress-fill {
-    height: 100%;
-    background: var(--wp-admin-theme-color, #2271b1);
-    border-radius: 4px;
-    transition: width 0.3s ease;
-}
-
-.reports-export-progress-info {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #646970;
-}
-
-.reports-export-progress-label.error {
-    color: #d63638;
-}
-
 /* ==========================================================================
    Empty State
    ========================================================================== */
@@ -1411,8 +1366,7 @@
     .reports-table-header,
     .reports-table-pagination,
     .reports-refresh-controls,
-    .reports-filter-fields,
-    .reports-export-progress-info {
+    .reports-filter-fields {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
@@ -2474,13 +2428,6 @@ span.reports-row-sign {
     max-width: none;
     min-height: 36px;
     margin: 0;
-}
-
-/* The button is the size of what it says, not a bar across the card. */
-.reports-export-card .reports-export-button {
-    align-self: flex-start;
-    width: auto;
-    margin-top: auto;
 }
 
 /* An empty table is the same empty card as an empty list: the icon in its

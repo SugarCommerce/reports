@@ -12,13 +12,6 @@ export const STRINGS = {
 	error: 'Error',
 	noData: 'No data available',
 	noChartData: 'Nothing to chart for this period yet.',
-	exporting: 'Exporting...',
-	preparing: 'Preparing export...',
-	processing: 'Processing %1$s / %2$s',
-	complete: 'Export complete!',
-	download: 'Download CSV',
-	exportFailed: 'Export failed',
-	batchFailed: 'Batch failed',
 	updatedJustNow: 'Updated just now',
 	updatedSeconds: 'Updated %ds ago',
 	updatedMinutes: 'Updated %dm ago',
@@ -277,12 +270,9 @@ export function reportPage( {
 		</div>
 		<div class="reports-export-card" data-export-id="orders">
 			<select name="filter_status" class="reports-filter-input"><option value="">All</option><option value="complete" selected>Complete</option></select>
-			<div class="reports-export-progress" style="display: none;">
-				<div class="reports-export-progress-fill"></div>
-				<span class="reports-export-progress-label">Preparing...</span>
-				<span class="reports-export-progress-percent">0%</span>
+			<div class="sugarcommerce-exports" data-sugarcommerce-exports="${ reportId }-orders">
+				<button type="button" class="button button-primary sugarcommerce-exports-start"><span class="button-text">Export CSV</span></button>
 			</div>
-			<button type="button" class="button button-primary reports-export-button" data-export-id="orders" data-report-id="${ reportId }"><span class="button-text">Export CSV</span></button>
 		</div>
 	</div>
 </div>

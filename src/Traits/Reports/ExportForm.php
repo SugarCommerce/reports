@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports\Traits\Reports;
 
+use SugarCommerce\Exports\Controls;
 use SugarCommerce\Reports\Format;
 
 /**
@@ -19,8 +20,9 @@ use SugarCommerce\Reports\Format;
  *
  * One renderer per kind of filter — a select, a date, a range, a checkbox —
  * because the alternative is one method with a switch in it that everything
- * has to be threaded through. Kept apart from the file writing, which has
- * nothing in common with it beyond the word export.
+ * has to be threaded through. The button, the bar and Cancel at the foot of
+ * each card are sugarcommerce/exports' controls; the card hands them its
+ * filters and the period when they start.
  */
 trait ExportForm {
 
@@ -85,7 +87,7 @@ trait ExportForm {
 	 */
 	protected function render_export_card( string $export_id, array $export ): void {
 		?>
-		<div class="reports-export-card" data-export-id="<?php echo esc_attr( $export_id ); ?>">
+		<div class="reports-export-card" data-export-id="<?php echo esc_attr( $export_id ); ?>" data-report-id="<?php echo esc_attr( $this->id ); ?>">
 			<h4 class="reports-export-title">
 				<?php echo esc_html( $export['title'] ?? __( 'Export Data', 'sugarcommerce' ) ); ?>
 			</h4>
@@ -102,23 +104,16 @@ trait ExportForm {
 				</div>
 			<?php endif; ?>
 
-			<!-- Progress bar (hidden by default) -->
-			<div class="reports-export-progress" style="display: none;">
-				<div class="reports-export-progress-bar">
-					<div class="reports-export-progress-fill"></div>
-				</div>
-				<div class="reports-export-progress-info">
-					<span class="reports-export-progress-label"><?php esc_html_e( 'Preparing...', 'sugarcommerce' ); ?></span>
-					<span class="reports-export-progress-percent">0%</span>
-				</div>
-			</div>
-
-			<button type="button"
-			        class="button button-primary reports-export-button"
-			        data-export-id="<?php echo esc_attr( $export_id ); ?>"
-			        data-report-id="<?php echo esc_attr( $this->id ); ?>">
-				<?php echo esc_html( $export['button_text'] ?? __( 'Generate CSV', 'sugarcommerce' ) ); ?>
-			</button>
+			<?php
+			// The button, the bar, Cancel and the file: the exports
+			// library's. Nothing at all for an export it could not
+			// register -- one missing its callbacks -- or for somebody
+			// without the report's capability.
+			Controls::render(
+				$this->export_key( $export_id ),
+				[ 'button' => (string) ( $export['button_text'] ?? __( 'Generate CSV', 'sugarcommerce' ) ) ]
+			);
+			?>
 		</div>
 		<?php
 	}

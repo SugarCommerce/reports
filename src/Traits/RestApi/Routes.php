@@ -65,40 +65,6 @@ trait Routes {
 			'permission_callback' => [ __CLASS__, 'check_permissions' ],
 			'args'                => self::get_screen_options_args(),
 		] );
-
-		// Start export
-		register_rest_route( self::rest_namespace(), '/export/start', [
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => [ __CLASS__, 'start_export' ],
-			'permission_callback' => [ __CLASS__, 'check_permissions' ],
-			'args'                => self::get_export_start_args(),
-		] );
-
-		// Process export batch
-		register_rest_route( self::rest_namespace(), '/export/batch', [
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => [ __CLASS__, 'process_export_batch' ],
-			'permission_callback' => [ __CLASS__, 'check_batch_permissions' ],
-			'args'                => self::get_export_batch_args(),
-		] );
-
-		// Download the finished file. Browser-navigated, so it authenticates
-		// with the standard REST cookie nonce (_wpnonce) rather than a
-		// bespoke one, and reuses the batch permission check — which resolves
-		// the report from the export session and tests its capability.
-		register_rest_route( self::rest_namespace(), '/export/download', [
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => [ __CLASS__, 'handle_download_export' ],
-			'permission_callback' => [ __CLASS__, 'check_batch_permissions' ],
-			'args'                => [
-				'export_token' => [
-					'description'       => __( 'Export session token.', 'sugarcommerce' ),
-					'type'              => 'string',
-					'required'          => true,
-					'sanitize_callback' => 'sanitize_text_field',
-				],
-			],
-		] );
 	}
 
 	/**
@@ -185,49 +151,14 @@ trait Routes {
 	}
 
 	/**
-	 * Get export start endpoint args.
-	 */
-	private static function get_export_start_args(): array {
-		return [
-			'report_id'   => [
-				'required' => true,
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_key',
-			],
-			'export_id'   => [
-				'required' => true,
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_key',
-			],
-			'date_preset' => [
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_key',
-			],
-			'date_start'  => [
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-			],
-			'date_end'    => [
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-			],
-			'filters'     => [
-				'type' => 'object',
-				'default' => [],
-				'sanitize_callback' => [ __CLASS__, 'sanitize_filters' ],
-			],
-		];
-	}
-
-	/**
 	 * The filters an export was asked for, reduced to plain values.
 	 *
 	 * A filter's value is whatever the form sent: a string for a select or
 	 * a text box, a list of strings for a multiselect. Nothing else has any
 	 * business here. The values reach a consumer's callbacks as they are,
-	 * and an export writes them to a transient for every later batch to
-	 * read back, so an object arriving with no sanitiser at all was a
-	 * request body stored and replayed untouched.
+	 * and the exports library keeps them with the run for every later batch
+	 * to read back, so an object arriving with no sanitiser at all would be
+	 * a request body stored and replayed untouched.
 	 *
 	 * @param mixed $filters What the request carried.
 	 *
@@ -265,22 +196,5 @@ trait Routes {
 		}
 
 		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
-	}
-
-	/**
-	 * Get export batch endpoint args.
-	 */
-	private static function get_export_batch_args(): array {
-		return [
-			'export_token' => [
-				'required' => true,
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-			],
-			'batch'        => [
-				'required' => true,
-				'type' => 'integer',
-			],
-		];
 	}
 }

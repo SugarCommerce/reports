@@ -560,4 +560,65 @@ if ( ! function_exists( 'site_url' ) ) {
 	}
 }
 
+/*
+ * What sugarcommerce/exports touches as a report hands it its exports and a
+ * test writes one: its daily clear-out on WP-Cron, and the file.
+ */
+foreach ( [ 'MINUTE_IN_SECONDS' => 60, 'HOUR_IN_SECONDS' => 3600, 'DAY_IN_SECONDS' => 86400 ] as $rp_name => $rp_seconds ) {
+	if ( ! defined( $rp_name ) ) {
+		define( $rp_name, $rp_seconds );
+	}
+}
+
+if ( ! defined( 'MB_IN_BYTES' ) ) {
+	define( 'KB_IN_BYTES', 1024 );
+	define( 'MB_IN_BYTES', 1048576 );
+}
+
+if ( ! function_exists( 'wp_next_scheduled' ) ) {
+	function wp_next_scheduled( $hook, $args = [] ) {
+		return $GLOBALS['rp_cron'][ $hook ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'wp_schedule_event' ) ) {
+	function wp_schedule_event( $timestamp, $recurrence, $hook, $args = [] ) {
+		$GLOBALS['rp_cron'][ $hook ] = $timestamp;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'wp_generate_uuid4' ) ) {
+	function wp_generate_uuid4() {
+		return sprintf( '%04x%04x-%04x-%04x-%04x-%04x%04x%04x', random_int( 0, 0xffff ), random_int( 0, 0xffff ), random_int( 0, 0xffff ), random_int( 0, 0x0fff ) | 0x4000, random_int( 0, 0x3fff ) | 0x8000, random_int( 0, 0xffff ), random_int( 0, 0xffff ), random_int( 0, 0xffff ) );
+	}
+}
+
+if ( ! function_exists( 'wp_delete_file' ) ) {
+	function wp_delete_file( $path ) {
+		if ( is_file( $path ) ) {
+			unlink( $path );
+		}
+	}
+}
+
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in() {
+		return get_current_user_id() > 0;
+	}
+}
+
+if ( ! function_exists( 'size_format' ) ) {
+	function size_format( $bytes, $decimals = 0 ) {
+		return number_format( $bytes / KB_IN_BYTES, (int) $decimals ) . ' KB';
+	}
+}
+
+if ( ! function_exists( 'wp_basename' ) ) {
+	function wp_basename( $path, $suffix = '' ) {
+		return urldecode( basename( str_replace( [ '%2F', '%5C' ], '/', urlencode( (string) $path ) ), $suffix ) );
+	}
+}
+
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';

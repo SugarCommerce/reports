@@ -24,7 +24,7 @@ the callbacks that fetch the numbers.
 * Say so in a line when a breakdown or stat list has nothing in it (`empty_message`, default "No data available"), never a title over an empty card
 * Group everything into tabs, each with its own filters
 * Refresh in place when the range or a filter changes, without a page load
-* Offer a CSV export of what is on screen, batched so it does not time out
+* Offer a CSV export of what is on screen, through sugarcommerce/exports: batched, cancellable, and in the background when it is big
 * Let each person hide the components they do not read, per tab, from Screen Options
 * Keep a figure that is slow to work out: five minutes while its period runs, a day once it has ended
 
@@ -288,14 +288,23 @@ fixed order then. A row's `thumbnail` may be a tile of a thing's own colour:
 `[ 'sign' => 'LO', 'background' => '#…', 'color' => '#…' ]` for initials,
 `[ 'icon' => 'set:name', 'background' => …, 'color' => … ]` for an icon.
 
-## Exports of many rows
+## Exports
 
-An export is written a batch at a time, each batch its own request: 1,000
-rows (`RestApi::BATCH_SIZE`), or the export's own `batch_size`. Its
-`data_callback` is handed the period, the filters, `limit` and `offset` --
-and `after`, the cursor the previous batch answered, when it answered one.
-Read by `offset`, the hundredth batch counts its way past 99,000 rows
-first; read by key, every batch costs the same.
+A report's exports are cards on a tab: a title, a description, the card's
+own filters and, under all of them, the period they cover. Writing the file
+is `sugarcommerce/exports`' job -- the button, the bar, Cancel, the warning
+before leaving, the background for a big one, the signed download -- and
+each export is registered there as `{report}-{export}`, with the report's
+capability.
+
+Its callbacks are called as they always were. `total_callback` is handed the
+period (`date_range`) and the card's `filters`, once, as it starts;
+`data_callback` those and `limit`, `offset` and `after` -- the cursor the
+previous batch answered, when it answered one -- a batch at a time, 1,000
+rows (`RestApi::BATCH_SIZE`) or the export's own `batch_size`. `filename`,
+when it is a callback, is handed the period and the export's configuration.
+Read by `offset`, the hundredth batch counts its way past 99,000 rows first;
+read by key, every batch costs the same.
 
 ```php
 'data_callback' => function ( array $args ): array {
@@ -314,9 +323,10 @@ first; read by key, every batch costs the same.
 },
 ```
 
-Each batch's answer carries `progress`, the line under the bar ("Processing
-13,000 / 1,000,053"), with its numbers written by `number_format_i18n()` as
-the site writes them; the script prints it and formats nothing itself.
+`'background' => false` keeps an export in the browser. Whether there is a
+background at all, the threshold, the words and the hooks a plugin listens
+to (`sugarcommerce_exports_ready` and the rest) are the exports library's;
+see its README.
 
 ## Built only when it is needed
 
@@ -640,7 +650,7 @@ replaces had them. It is no longer a script of its own, so there is no
 | `reports/components` | Tiles, progress bars, breakdowns and stat lists drawn again from a refresh |
 | `reports/charts/charts`, `charts/style` | Charts drawn from `data-chart-config` and again from a refresh; sparklines; the report's look for a dataset that says nothing |
 | `reports/tables/rows`, `tables/paging`, `tables/sort` | A table's rows drawn again, its pages and buttons, sorting by a heading |
-| `reports/exports` | A CSV export started, written batch by batch, downloaded |
+| `reports/exports` | A card's filters and the period, added to its export as the exports library's controls start it |
 | `reports/screen-options` | A component hidden the moment its box is unticked, the choice saved |
 | `reports/map` | A map's drawing fetched once, put in place, shaded; a country pressed narrows the report |
 | `reports/tooltip` | The one tooltip for map countries, ring parts and tile trends; a ring's part and legend row lit together |
@@ -658,7 +668,7 @@ What other code may rely on is unchanged:
 * every request: the refresh's GET to `components` with `report_id`, `tab`,
   `date_preset`, `date_start`, `date_end` and the `filter_*` arguments
   (a multiselect as repeated `filter_x[]`), the JSON posted to
-  `screen-options`, `export/start` and `export/batch`, each with
+  `screen-options`, each with
   `X-WP-Nonce`;
 * every class and data attribute the PHP draws or the stylesheet styles,
   and the ones the script adds (`refreshing updating-message`,
@@ -682,20 +692,16 @@ again and fails when the result differs from what was committed.
 
 ## Security
 
-* Reading what you may not: every route asks the report's capability, and
-  an export batch or download the capability of the report its session
-  names, not of one the request names.
-* Someone else's export: an export session belongs to the user who started
-  it, so a download link found in a log or a browser's history is refused to
-  anyone else.
+* Reading what you may not: every route asks the report's capability. An
+  export asks it too, through the exports library, on every batch and when
+  its link is followed, and is its starter's alone.
 * Leaking internals: a data callback that throws answers "The report could
   not be read"; its message is shown only under `WP_DEBUG` with
   `WP_DEBUG_DISPLAY`.
-* Spreadsheet formulas in an export: every CSV cell is written through
-  `SugarCommerce\Text\Csv`, which defuses a leading `=`, `+`, `-`, `@`.
-* A file outside the exports folder: a download is read only when its path
-  resolves inside the report's own export directory, which is denied to the
-  web.
+* Spreadsheet formulas in an export, and a file outside its folder: the
+  exports library's, which writes every cell through
+  `SugarCommerce\Text\Csv` and reads a file only from inside its guarded
+  folder.
 * Markup in a cell: cells are formatted and `wp_kses_post()`ed on the server
   for the page and the refresh alike; an action's `{placeholders}` are
   URL-encoded.
@@ -704,9 +710,10 @@ again and fails when the result differs from what was committed.
 
 * `src/Reports.php`: one report screen; its jobs are traits in
   `src/Traits/Reports/` (config, tabs, menus, the date range, screen
-  options, the page, components and their renderers, exports).
+  options, the page, components and their renderers, the export cards and
+  their registration with sugarcommerce/exports).
 * `src/RestApi.php`: the routes and the checks they share, with
-  `src/Traits/RestApi/` (routes, permissions, component data, exports,
+  `src/Traits/RestApi/` (routes, permissions, component data,
   preferences).
 * `src/Drawn.php` and the shapes it draws: `Map.php`, `Ring.php`,
   `Waterfall.php`; `Trend.php` and `TileData.php` for a tile's trend and

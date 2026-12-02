@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Fields\Assets as FieldAssets;
+use SugarCommerce\Exports\Controls;
 use SugarCommerce\Plugin\Assets;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\RestApi;
@@ -73,6 +74,12 @@ trait AssetManager {
 		// that ran out while the report was open is renewed, not answered
 		// 403; the build's manifest names it.
 		Assets::enqueue_built_script( Runtime::handle(), __FILE__, 'reports' );
+
+		// The export cards' buttons, bars and Cancel are the exports
+		// library's, with a script and styles of their own.
+		if ( [] !== array_filter( $this->exports ) ) {
+			Controls::enqueue();
+		}
 	}
 
 	/**
@@ -97,16 +104,6 @@ trait AssetManager {
 				'error'          => __( 'Error', 'sugarcommerce' ),
 				'noData'         => __( 'No data available', 'sugarcommerce' ),
 				'noChartData'    => __( 'Nothing to chart for this period yet.', 'sugarcommerce' ),
-
-				// Export
-				'exporting'      => __( 'Exporting...', 'sugarcommerce' ),
-				'preparing'      => __( 'Preparing export...', 'sugarcommerce' ),
-				/* translators: 1: number of rows processed so far, 2: total rows, each already written as the reader writes numbers ("1,000,053"). */
-				'processing'     => __( 'Processing %1$s / %2$s', 'sugarcommerce' ),
-				'complete'       => __( 'Export complete!', 'sugarcommerce' ),
-				'download'       => __( 'Download CSV', 'sugarcommerce' ),
-				'exportFailed'   => __( 'Export failed', 'sugarcommerce' ),
-				'batchFailed'    => __( 'Batch failed', 'sugarcommerce' ),
 
 				// Refresh / Last Updated
 				'updatedJustNow' => __( 'Updated just now', 'sugarcommerce' ),

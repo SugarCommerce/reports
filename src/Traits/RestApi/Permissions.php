@@ -45,33 +45,4 @@ trait Permissions {
 
 		return true;
 	}
-
-	/**
-	 * Check permissions for batch export requests.
-	 */
-	public static function check_batch_permissions( WP_REST_Request $request ) {
-		$export_token = $request->get_param( 'export_token' );
-		$config       = get_transient( self::export_key( $export_token ) );
-
-		if ( ! $config ) {
-			return new WP_Error( 'invalid_export', __( 'Export session expired.', 'sugarcommerce' ), [ 'status' => 400 ] );
-		}
-
-		$report = Registry::instance()->get( $config['report_id'] );
-
-		if ( ! $report ) {
-			return new WP_Error( 'invalid_report', __( 'Invalid report.', 'sugarcommerce' ), [ 'status' => 404 ] );
-		}
-
-		// An export is its starter's. The download link carries the token in
-		// its query string, so it reaches browser history and server logs;
-		// another user who can read the report must not take the file.
-		if ( isset( $config['user_id'] ) && (int) $config['user_id'] !== get_current_user_id() ) {
-			return new WP_Error( 'rest_forbidden', __( 'Permission denied.', 'sugarcommerce' ), [ 'status' => 403 ] );
-		}
-
-		$capability = $report->get_config( 'capability', 'manage_options' );
-
-		return current_user_can( $capability ) ? true : new WP_Error( 'rest_forbidden', __( 'Permission denied.', 'sugarcommerce' ), [ 'status' => 403 ] );
-	}
 }

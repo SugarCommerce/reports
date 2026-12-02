@@ -212,6 +212,8 @@ trait ConfigParser {
 
 		$this->exports[ $export['tab'] ][ $key ] = $export;
 
+		$this->register_export( $key, $export );
+
 		return $this;
 	}
 
@@ -362,6 +364,8 @@ trait ConfigParser {
 			}
 
 			$this->exports[ $tab ][ $key ] = $export;
+
+			$this->register_export( (string) $key, $export );
 		}
 	}
 
@@ -381,12 +385,15 @@ trait ConfigParser {
 			'tab'           => $first_tab,
 			'filename'      => $key,
 			'data_callback' => null,
-			// Required by RestApi::start_export(), which rejects an export
-			// without one — listing it here so the shape an export must have
-			// is visible in one place rather than only in the error.
+			// Required, with data_callback, by the exports library, which
+			// registers nothing without both -- listing it here so the
+			// shape an export must have is visible in one place.
 			'total_callback' => null,
 			// Rows a request; RestApi::BATCH_SIZE when not said.
 			'batch_size'    => 0,
+			// Whether it may be written in the background, when the plugin
+			// has one.
+			'background'    => true,
 			'columns'       => [],
 			'filters'       => [],
 			'button_text'   => __( 'Export CSV', 'sugarcommerce' ),

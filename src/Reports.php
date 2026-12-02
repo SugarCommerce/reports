@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Reports;
 
+use SugarCommerce\Exports\Exports;
 use SugarCommerce\Reports\Traits\Reports\AssetManager;
 use SugarCommerce\Reports\Traits\Reports\ComponentRenderer;
 use SugarCommerce\Reports\Traits\Reports\ConfigParser;
@@ -209,6 +210,14 @@ class Reports {
 
         // Register with the central registry
         Registry::register( $this->id, $this );
+
+        // The exports are the exports library's to run, and are asked for
+        // by name -- by a background action, or a download link opened
+        // from an email -- on requests that never build the report. Named
+        // here, they are registered when one of them is first asked for.
+        $report = $this;
+
+        Exports::source( $this->id . '-', static fn(): array => $report->get_exports() );
 
         // Register REST API
         RestApi::register();

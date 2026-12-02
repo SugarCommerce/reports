@@ -126,41 +126,4 @@ final class PermissionTest extends TestCase {
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 404, $result->get_error_data()['status'] ?? null );
 	}
-
-	/**
-	 * An export batch is checked against the report the session names.
-	 *
-	 * Not against the request: the token is the only thing the caller
-	 * supplies, and it resolves to a session the server wrote. Trusting a
-	 * report id from the request would let anyone point a live export session
-	 * at a report they are allowed to read.
-	 */
-	public function test_an_export_batch_is_checked_against_the_session(): void {
-		$this->report();
-
-		// Through Runtime rather than spelled out: the prefix is derived from
-		// the namespace so that a Strauss-prefixed copy keeps its own
-		// transients, and a literal here would pass in this repository and
-		// fail in any build of it.
-		set_transient( Runtime::key( 'export' ) . '_a-token', [ 'report_id' => 'takings' ] );
-
-		$GLOBALS['rp_caps'] = [ 'view_takings' ];
-		$this->assertTrue( RestApi::check_batch_permissions( $this->request( [ 'export_token' => 'a-token' ] ) ) );
-
-		$GLOBALS['rp_caps'] = [ 'read' ];
-		$this->assertInstanceOf(
-			\WP_Error::class,
-			RestApi::check_batch_permissions( $this->request( [ 'export_token' => 'a-token' ] ) )
-		);
-	}
-
-	/**
-	 * An expired or invented token is refused.
-	 */
-	public function test_an_unknown_export_token_is_refused(): void {
-		$result = RestApi::check_batch_permissions( $this->request( [ 'export_token' => 'never-existed' ] ) );
-
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( 400, $result->get_error_data()['status'] ?? null );
-	}
 }
