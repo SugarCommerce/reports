@@ -330,6 +330,15 @@ read by key, every batch costs the same.
 },
 ```
 
+A card can also be for an export the plugin registered with
+`sugarcommerce/exports` itself: `'export' => 'myplugin_log'` names it, the
+card draws its controls with the card's filters and the period, and the
+report registers nothing and needs no callbacks for it. That is for an export
+also started somewhere the report is not drawn -- a button on a list screen
+-- which would otherwise build the whole report to find it. Its `args`
+callback is handed what the card sends: `date_preset`, `date_start`,
+`date_end` and `filters`.
+
 `'background' => false` keeps an export in the browser. Whether there is a
 background at all, the threshold, the words and the hooks a plugin listens
 to (`sugarcommerce_exports_ready` and the rest) are the exports library's;
@@ -389,6 +398,14 @@ can keep the one it has) is handed the lifetime -- `Cache::LIVE` or
 `Cache::ENDED` -- and whether the period is running; under 1 works every
 figure out every time, which a test of the query itself wants. A longer
 lifetime for a running period rounds its ends to that length.
+
+Name the plugin's version, the fourth argument, and an update finds nothing
+the version before it kept: a figure the update works out another way is
+never served as it was for the rest of the day.
+
+```php
+$cache = new Cache( 'myplugin_stats', 'myplugin_report_cache_seconds', Cache::LIVE, MYPLUGIN_VERSION );
+```
 
 ## Whose days: UTC or the site's
 

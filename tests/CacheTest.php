@@ -154,6 +154,20 @@ final class CacheTest extends TestCase {
 		$this->assertStringStartsWith( 'myplugin_stats_', (string) array_key_first( $GLOBALS['rp_transients'] ) );
 	}
 
+	public function test_an_update_finds_nothing_the_version_before_kept(): void {
+		$ended = $this->period( $this->slice - 30 * 86400, $this->slice - 29 * 86400 );
+		$work  = function (): int {
+			return ++$this->worked;
+		};
+
+		$this->assertSame( 1, ( new Cache( 'myplugin_stats', '', Cache::LIVE, '1.0.0' ) )->remember( 'count', $ended, [], $work ) );
+		$this->assertSame( 1, ( new Cache( 'myplugin_stats', '', Cache::LIVE, '1.0.0' ) )->remember( 'count', $ended, [], $work ), 'Kept for the day.' );
+		$this->assertSame( 2, ( new Cache( 'myplugin_stats', '', Cache::LIVE, '1.1.0' ) )->remember( 'count', $ended, [], $work ), 'Not after an update.' );
+		$this->assertSame( 2, ( new Cache( 'myplugin_stats', '', Cache::LIVE, '1.1.0' ) )->remember( 'count', $ended, [], $work ), 'Kept under the new one.' );
+		$this->assertSame( 3, ( new Cache( 'myplugin_stats' ) )->remember( 'count', $ended, [], $work ), 'None named is a version of its own.' );
+		$this->assertCount( 3, $GLOBALS['rp_transients'] );
+	}
+
 	public function test_a_value_of_false_is_kept_like_any_other(): void {
 		$cache = new Cache( 'myplugin_stats' );
 		$week  = $this->period( $this->slice - 7 * 86400, $this->slice );

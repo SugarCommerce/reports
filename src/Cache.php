@@ -38,6 +38,12 @@ namespace SugarCommerce\Reports;
  * new rows arrive in -- names a shorter lifetime for a running period:
  *
  *     $cache = new Cache( 'myplugin_counts', '', MINUTE_IN_SECONDS );
+ *
+ * A plugin names its version, and an update finds nothing the version
+ * before it kept -- a figure the update works out another way is never
+ * served as it was, for a day, from before:
+ *
+ *     $cache = new Cache( 'myplugin_stats', '', Cache::LIVE, MYPLUGIN_VERSION );
  */
 final class Cache {
 
@@ -69,17 +75,20 @@ final class Cache {
 	/**
 	 * Name it.
 	 *
-	 * @param string $prefix What every transient's name starts with,
-	 *                       `{prefix}_{hash}`.
-	 * @param string $filter The lifetime's filter. `{prefix}_cache_seconds`
-	 *                       when not named, so a plugin can keep the one
-	 *                       it already has.
-	 * @param int    $live   Seconds a figure for a period still running is
-	 *                       kept, before the filter: LIVE unless shorter
-	 *                       (or longer) is wanted. Whether a period is
-	 *                       running is still its end within LIVE of now.
+	 * @param string $prefix  What every transient's name starts with,
+	 *                        `{prefix}_{hash}`.
+	 * @param string $filter  The lifetime's filter. `{prefix}_cache_seconds`
+	 *                        when not named, so a plugin can keep the one
+	 *                        it already has.
+	 * @param int    $live    Seconds a figure for a period still running is
+	 *                        kept, before the filter: LIVE unless shorter
+	 *                        (or longer) is wanted. Whether a period is
+	 *                        running is still its end within LIVE of now.
+	 * @param string $version The plugin's version, kept under with the rest:
+	 *                        an update finds nothing kept before it. None
+	 *                        when not said.
 	 */
-	public function __construct( private readonly string $prefix, string $filter = '', int $live = self::LIVE ) {
+	public function __construct( private readonly string $prefix, string $filter = '', int $live = self::LIVE, private readonly string $version = '' ) {
 		$this->filter = '' !== $filter ? $filter : $prefix . '_cache_seconds';
 		$this->live   = max( 1, $live );
 	}
@@ -89,7 +98,8 @@ final class Cache {
 	 *
 	 * Kept under what was asked and the period -- a running period's ends
 	 * taken down to the lifetime, so the same few minutes are one key -- and
-	 * a value of null or false is kept like any other.
+	 * the version named, and a value of null or false is kept like any
+	 * other.
 	 *
 	 * @param string               $what  Which figure.
 	 * @param array<string, mixed> $range The period: `start` and `end` in
@@ -120,7 +130,7 @@ final class Cache {
 		}
 
 		$when = $running ? [ intdiv( $start, $seconds ), intdiv( $end, $seconds ) ] : [ $start, $end ];
-		$key  = $this->prefix . '_' . md5( (string) wp_json_encode( [ $what, $when, $args ] ) );
+		$key  = $this->prefix . '_' . md5( (string) wp_json_encode( [ $what, $when, $args, $this->version ] ) );
 		$kept = get_transient( $key );
 
 		if ( is_array( $kept ) && array_key_exists( 'value', $kept ) ) {

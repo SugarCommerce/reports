@@ -49,7 +49,7 @@ final class ExportsTest extends TestCase {
 		foreach ( [ 'takings', 'lazy_takings' ] as $id ) {
 			Registry::instance()->unregister( $id );
 
-			foreach ( [ 'orders', 'refunds' ] as $key ) {
+			foreach ( [ 'orders', 'refunds', 'log' ] as $key ) {
 				Exports::unregister( $id . '-' . $key );
 			}
 		}
@@ -124,7 +124,10 @@ final class ExportsTest extends TestCase {
 		$this->assertInstanceOf( Export::class, $export );
 		$this->assertSame( 'Orders', $export->title() );
 		$this->assertSame( 'view_takings', $export->capability() );
-		$this->assertSame( [ 'number' => 'Order', 'total' => 'Total' ], $export->columns() );
+		$this->assertSame( [
+			'number' => 'Order',
+			'total' => 'Total',
+		], $export->columns() );
 		$this->assertSame( 3, $export->batch_size() );
 	}
 
@@ -193,7 +196,10 @@ final class ExportsTest extends TestCase {
 
 		$this->assertSame( '2026-01-01', substr( (string) $total['date_range']['start'], 0, 10 ) );
 		$this->assertSame( 'custom', $total['date_range']['preset'] );
-		$this->assertSame( [ 'status' => 'refunded', 'country' => [ 'GB', 'FR' ] ], $total['filters'] );
+		$this->assertSame( [
+			'status' => 'refunded',
+			'country' => [ 'GB', 'FR' ],
+		], $total['filters'] );
 
 		$this->assertSame( [ null, 3, 6 ], array_column( $this->asked['data'], 'after' ) );
 		$this->assertSame( [ 0, 3, 6 ], array_column( $this->asked['data'], 'offset' ) );
@@ -227,6 +233,61 @@ final class ExportsTest extends TestCase {
 		$GLOBALS['rp_caps'] = [ 'read' ];
 
 		$this->assertStringNotContainsString( 'sugarcommerce-exports', self::capture( $report, $export ) );
+	}
+
+	/**
+	 * A card can be for an export the plugin registered itself: the card
+	 * draws that one's controls, and the report registers nothing of its
+	 * own for it -- added at the start or later.
+	 */
+	public function test_a_card_can_name_an_export_registered_elsewhere(): void {
+		Exports::register(
+			'takings_log',
+			[
+				'title'      => 'Log',
+				'capability' => 'view_takings',
+				'columns'    => [ 'what' => 'What' ],
+				'count'      => static fn(): int => 1,
+				'rows'       => static fn(): array => [ [ 'what' => 'Logged in' ] ],
+			]
+		);
+
+		$report = Reports::register(
+			'takings',
+			[
+				'capability' => 'view_takings',
+				'exports'    => [
+					// Callbacks or not: the named export is the one used.
+					'log' => [
+						'title'          => 'Log',
+						'export'         => 'takings_log',
+						'total_callback' => static fn(): int => 2,
+						'data_callback'  => static fn(): array => [],
+					],
+				],
+			]
+		);
+
+		$report->add_export(
+			'refunds',
+			[
+				'export'         => 'takings_log',
+				'total_callback' => static fn(): int => 2,
+				'data_callback'  => static fn(): array => [],
+			]
+		);
+
+		$this->assertNull( Exports::get( 'takings-log' ), 'Nothing of the report\'s own.' );
+		$this->assertNull( Exports::get( 'takings-refunds' ) );
+
+		$GLOBALS['rp_caps'] = [ 'view_takings' ];
+
+		$html = self::capture( $report, (array) $report->find_export_config( 'log' ) );
+
+		$this->assertStringContainsString( 'data-sugarcommerce-exports="takings_log"', $html );
+		$this->assertStringNotContainsString( 'takings-log', $html );
+
+		Exports::unregister( 'takings_log' );
 	}
 
 	/**

@@ -106,11 +106,12 @@ trait ExportForm {
 
 			<?php
 			// The button, the bar, Cancel and the file: the exports
-			// library's. Nothing at all for an export it could not
-			// register -- one missing its callbacks -- or for somebody
-			// without the report's capability.
+			// library's -- this report's export, or the one it names that
+			// the plugin registered itself. Nothing at all for an export
+			// it could not register -- one missing its callbacks -- or
+			// for somebody without its capability.
 			Controls::render(
-				$this->export_key( $export_id ),
+				'' !== (string) ( $export['export'] ?? '' ) ? (string) $export['export'] : $this->export_key( $export_id ),
 				[ 'button' => (string) ( $export['button_text'] ?? __( 'Generate CSV', 'sugarcommerce' ) ) ]
 			);
 			?>

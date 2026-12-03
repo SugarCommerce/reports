@@ -212,7 +212,9 @@ trait ConfigParser {
 
 		$this->exports[ $export['tab'] ][ $key ] = $export;
 
-		$this->register_export( $key, $export );
+		if ( '' === $export['export'] ) {
+			$this->register_export( $key, $export );
+		}
 
 		return $this;
 	}
@@ -365,7 +367,9 @@ trait ConfigParser {
 
 			$this->exports[ $tab ][ $key ] = $export;
 
-			$this->register_export( (string) $key, $export );
+			if ( '' === $export['export'] ) {
+				$this->register_export( (string) $key, $export );
+			}
 		}
 	}
 
@@ -397,9 +401,20 @@ trait ConfigParser {
 			'columns'       => [],
 			'filters'       => [],
 			'button_text'   => __( 'Export CSV', 'sugarcommerce' ),
+			// An export the plugin registered with sugarcommerce/exports
+			// itself, by its name there: the card draws its controls and
+			// the report registers nothing, so it needs no callbacks. For
+			// one that is also started from somewhere the report is not
+			// drawn, which would otherwise have to build the report to
+			// find it.
+			'export'        => '',
 		];
 
-		return wp_parse_args( $export, $defaults );
+		$export = wp_parse_args( $export, $defaults );
+
+		$export['export'] = sanitize_key( (string) $export['export'] );
+
+		return $export;
 	}
 
 	/**
