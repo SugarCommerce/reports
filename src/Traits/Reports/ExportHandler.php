@@ -32,6 +32,7 @@ use SugarCommerce\Reports\RestApi;
 trait ExportHandler {
 
 	use ExportForm;
+	use ExportList;
 
 	/**
 	 * The name the exports library knows one of this report's exports by.

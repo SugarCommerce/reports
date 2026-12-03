@@ -45,35 +45,47 @@ trait ExportForm {
 				<?php endforeach; ?>
 			</div>
 
-			<?php
-			// Which period the dated exports cover, said once under all of
-			// them. The range is chosen at the top of the screen and the
-			// buttons are down here; on every card it is the same line seven
-			// times.
-			$dated  = array_filter( $exports, static fn( $export ): bool => ! empty( $export['show_period'] ) );
-			$period = [] === $dated ? '' : self::format_range( (string) ( $this->date_range['start'] ?? '' ), (string) ( $this->date_range['end'] ?? '' ) );
-			?>
-			<?php if ( '' !== $period ) : ?>
-				<p class="reports-export-period">
-					<?php echo Format::icon( 'heroicons-outline:calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by the icon helper. ?>
-					<?php
-					// "All time" is stored as a range from a date long before
-					// any shop, and printing that date reads as a mistake.
-					if ( 'all_time' === ( $this->date_range['preset'] ?? '' ) ) {
-						esc_html_e( 'Exports cover everything, from the first record to today. Change the date range at the top to export one period.', 'sugarcommerce' );
-					} else {
-						echo esc_html(
-							count( $dated ) === count( $exports )
-								/* translators: %s: a date range, such as "16 Oct 2026 – 15 Nov 2026". */
-								? sprintf( __( 'Exports cover %s. Change the date range at the top to export a different period.', 'sugarcommerce' ), $period )
-								/* translators: %s: a date range, such as "16 Oct 2026 – 15 Nov 2026". */
-								: sprintf( __( 'Exports of dated records cover %s. Change the date range at the top to export a different period.', 'sugarcommerce' ), $period )
-						);
-					}
-					?>
-				</p>
-			<?php endif; ?>
+			<?php $this->render_export_period( $exports ); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Which period the dated exports cover, said once for all of them.
+	 *
+	 * The range is chosen at the top of the screen and the buttons are down
+	 * here; on every card it is the same line seven times.
+	 *
+	 * @param array $exports The tab's exports.
+	 *
+	 * @return void
+	 */
+	protected function render_export_period( array $exports ): void {
+		$dated  = array_filter( $exports, static fn( $export ): bool => ! empty( $export['show_period'] ) );
+		$period = [] === $dated ? '' : self::format_range( (string) ( $this->date_range['start'] ?? '' ), (string) ( $this->date_range['end'] ?? '' ) );
+
+		if ( '' === $period ) {
+			return;
+		}
+		?>
+		<p class="reports-export-period">
+			<?php echo Format::icon( 'heroicons-outline:calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by the icon helper. ?>
+			<?php
+			// "All time" is stored as a range from a date long before
+			// any shop, and printing that date reads as a mistake.
+			if ( 'all_time' === ( $this->date_range['preset'] ?? '' ) ) {
+				esc_html_e( 'Exports cover everything, from the first record to today. Change the date range at the top to export one period.', 'sugarcommerce' );
+			} else {
+				echo esc_html(
+					count( $dated ) === count( $exports )
+						/* translators: %s: a date range, such as "16 Oct 2026 – 15 Nov 2026". */
+						? sprintf( __( 'Exports cover %s. Change the date range at the top to export a different period.', 'sugarcommerce' ), $period )
+						/* translators: %s: a date range, such as "16 Oct 2026 – 15 Nov 2026". */
+						: sprintf( __( 'Exports of dated records cover %s. Change the date range at the top to export a different period.', 'sugarcommerce' ), $period )
+				);
+			}
+			?>
+		</p>
 		<?php
 	}
 

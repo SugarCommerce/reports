@@ -5,7 +5,13 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { COLLECT, gatherExportFilters } from '../../assets/js/reports/exports';
+import {
+	bindExportOptions,
+	bindExports,
+	COLLECT,
+	countSet,
+	gatherExportFilters,
+} from '../../assets/js/reports/exports';
 import { cleanup, layout, startReport } from './support/page';
 
 beforeEach( () => {
@@ -91,5 +97,67 @@ describe( 'an export starting', () => {
 		} );
 
 		expect( collect() ).toMatchObject( { date_preset: 'last_30' } );
+	} );
+} );
+
+describe( 'a row of the list layout', () => {
+	const row = () => {
+		document.body.innerHTML = `<ul><li class="reports-export-row">
+			<details class="reports-export-options"><summary>Options
+				<span class="reports-export-options-count" hidden>0</span></summary>
+				<select class="reports-filter-input" name="filter_status"><option value="">Any</option><option value="paid">Paid</option></select>
+				<select class="reports-filter-input" name="filter_country"><option value="">All</option><option value="GB">UK</option></select>
+			</details>
+			<div class="sugarcommerce-exports"></div>
+		</li></ul>`;
+
+		return $( '.reports-export-row' );
+	};
+
+	test( 'Options says how many filters are set, and nothing when none', () => {
+		const li = row();
+		const count = $( '.reports-export-options-count' );
+
+		bindExportOptions( document );
+
+		const choose = ( name, value ) => {
+			const field = li.querySelector( `[name="filter_${ name }"]` );
+
+			field.value = value;
+			field.dispatchEvent(
+				new window.Event( 'change', { bubbles: true } )
+			);
+		};
+
+		choose( 'status', 'paid' );
+		expect( [ count.hidden, count.textContent ] ).toEqual( [ false, '1' ] );
+
+		choose( 'country', 'GB' );
+		expect( countSet( li ) ).toBe( 2 );
+		expect( count.textContent ).toBe( '2' );
+
+		choose( 'status', '' );
+		choose( 'country', '' );
+		expect( count.hidden ).toBe( true );
+	} );
+
+	test( 'hands its filters to its export as a card does', () => {
+		row().querySelector( '[name="filter_country"]' ).value = 'GB';
+
+		bindExports( document, {
+			preset: 'last_30',
+			href: () => 'https://example.test/wp-admin/admin.php?page=reports',
+		} );
+
+		const detail = { args: {} };
+
+		$( '.sugarcommerce-exports' ).dispatchEvent(
+			new window.CustomEvent( COLLECT, { bubbles: true, detail } )
+		);
+
+		expect( detail.args ).toMatchObject( {
+			filters: { country: 'GB' },
+			date_preset: 'last_30',
+		} );
 	} );
 } );

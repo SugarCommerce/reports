@@ -414,8 +414,14 @@ trait PageRenderer {
 
         // Render exports section if present
         if ( ! empty( $tab_exports ) ) {
-            $exports_columns = $this->tabs[ $tab ]['exports_columns'] ?? $this->config['exports_columns'] ?? 0;
-            $this->render_exports_section( $tab_exports, $exports_columns );
+            // Cards side by side, or -- for a report with many -- groups
+            // of rows (ExportList).
+            if ( 'list' === ( $this->tabs[ $tab ]['exports_layout'] ?? $this->config['exports_layout'] ?? 'grid' ) ) {
+                $this->render_exports_list( $tab_exports );
+            } else {
+                $exports_columns = $this->tabs[ $tab ]['exports_columns'] ?? $this->config['exports_columns'] ?? 0;
+                $this->render_exports_section( $tab_exports, $exports_columns );
+            }
         }
 
         // Render components

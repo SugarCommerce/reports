@@ -401,6 +401,11 @@ trait ConfigParser {
 			'columns'       => [],
 			'filters'       => [],
 			'button_text'   => __( 'Export CSV', 'sugarcommerce' ),
+			// In the list layout: which of export_groups it is under, its
+			// icon (`set:name`), and a muted line under its description.
+			'group'         => '',
+			'icon'          => '',
+			'note'          => '',
 			// An export the plugin registered with sugarcommerce/exports
 			// itself, by its name there: the card draws its controls and
 			// the report registers nothing, so it needs no callbacks. For

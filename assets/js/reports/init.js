@@ -11,7 +11,7 @@ import { translator } from '../lib/text';
 import { createCharts } from './charts/charts';
 import { followShares, updateComponents } from './components';
 import { bindDatePicker } from './date-picker';
-import { bindExports } from './exports';
+import { bindExportOptions, bindExports } from './exports';
 import { bindFilters, markAutoForms, sizeFilters } from './filters';
 import { bindMapLinks, drawMaps } from './map';
 import { repositionNotices, revealCurrentSection } from './page';
@@ -80,6 +80,7 @@ export function initReports(
 	bindSorting( root );
 	bindPaging( root, t );
 	bindExports( root, { preset, href } );
+	bindExportOptions( root );
 	on( root, 'click', '.reports-refresh-button', ( event ) => {
 		event.preventDefault();
 		refresh.refresh();

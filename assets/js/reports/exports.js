@@ -17,6 +17,11 @@ import { currentEnd, currentPreset, currentStart } from './location';
 export const COLLECT = 'sugarcommerce-exports:collect';
 
 /**
+ * What holds one export's fields: a card, or a row of the list layout.
+ */
+export const EXPORT = '.reports-export-card, .reports-export-row';
+
+/**
  * A field's value, as a form would send it.
  *
  * @param {Element} field An input, select or textarea.
@@ -89,7 +94,7 @@ export function gatherExportFilters( card ) {
  * @param {Function}         options.href   The address now.
  */
 export function bindExports( root, { preset, href } ) {
-	on( root, COLLECT, '.reports-export-card', ( event, card ) => {
+	on( root, COLLECT, EXPORT, ( event, card ) => {
 		const args = event.detail && event.detail.args;
 
 		if ( ! args ) {
@@ -105,4 +110,41 @@ export function bindExports( root, { preset, href } ) {
 		args.date_start = currentStart( address );
 		args.date_end = currentEnd( address );
 	} );
+}
+
+/**
+ * How many of an export's filters are set: a value, or a list with
+ * anything in it.
+ *
+ * @param {Element} row The export's card or row.
+ * @return {number} How many.
+ */
+export function countSet( row ) {
+	return Object.values( gatherExportFilters( row ) ).filter( ( value ) =>
+		Array.isArray( value ) ? value.length > 0 : value !== ''
+	).length;
+}
+
+/**
+ * Keep each row's "Options" saying how many of its filters are set, so a
+ * file narrowed behind a closed disclosure says so.
+ *
+ * @param {Document|Element} root The page.
+ */
+export function bindExportOptions( root ) {
+	const update = ( event, row ) => {
+		const count = row.querySelector( '.reports-export-options-count' );
+
+		if ( ! count ) {
+			return;
+		}
+
+		const set = countSet( row );
+
+		count.textContent = String( set );
+		count.hidden = set === 0;
+	};
+
+	on( root, 'change', '.reports-export-row', update );
+	on( root, 'input', '.reports-export-row', update );
 }

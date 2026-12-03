@@ -791,6 +791,18 @@ if ( ! function_exists( 'wp_get_schedules' ) ) {
 	}
 }
 
+if ( ! function_exists( 'selected' ) ) {
+	function selected( $selected, $current = true, $display = true ) {
+		$result = (string) $selected === (string) $current ? " selected='selected'" : '';
+
+		if ( $display ) {
+			echo $result; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+
+		return $result;
+	}
+}
+
 /*
  * The REST classes, for the controllers. In a file of their own for the same
  * reason as the currencies: classes, not functions.

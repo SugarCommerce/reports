@@ -339,6 +339,28 @@ also started somewhere the report is not drawn -- a button on a list screen
 callback is handed what the card sends: `date_preset`, `date_start`,
 `date_end` and `filters`.
 
+A report with many exports can draw them as rows instead of cards:
+`'exports_layout' => 'list'` (or on one tab). Each row is the export's
+`icon` (`set:name`) in a soft tile, its title, its description as one line,
+an optional muted `note` under it, and its button on the right; its filters
+wait behind a closed "Options" that says how many are set. Rows are grouped
+under `export_groups`, in their order -- id => `label`, `icon`, `collapsed`
+(starts closed, opened by its heading) and `hidden` (not drawn; its exports
+stay registered, for a run already going) -- and each export names its
+`group`. Anything in no group known comes last, under "More". The period
+the exports cover is said once, at the top.
+
+```php
+'exports_layout' => 'list',
+'export_groups'  => [
+	'store' => [ 'label' => __( 'Store', 'my-shop' ), 'icon' => 'heroicons-outline:building-storefront' ],
+	'tax'   => [ 'label' => __( 'Tax', 'my-shop' ), 'collapsed' => ! my_shop_charges_tax() ],
+],
+'exports'        => [
+	'orders' => [ 'group' => 'store', 'icon' => 'heroicons-outline:shopping-cart', /* ... */ ],
+],
+```
+
 `'background' => false` keeps an export in the browser. Whether there is a
 background at all, the threshold, the words and the hooks a plugin listens
 to (`sugarcommerce_exports_ready` and the rest) are the exports library's;

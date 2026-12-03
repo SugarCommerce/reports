@@ -2430,6 +2430,259 @@ span.reports-row-sign {
     margin: 0;
 }
 
+/* Exports as a list ------------------------------------------------------ */
+
+/* A report with many exports (`exports_layout` 'list'): a card a group, a
+   row an export -- its icon in a soft tile, its name and one line, and its
+   button on the right. The section is no panel of its own; the groups are. */
+.reports-exports-section.reports-exports-list {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.reports-exports-list .reports-export-period {
+    margin: 0 0 16px;
+}
+
+.reports-export-group {
+    margin: 0 0 20px;
+    padding: 20px 24px 6px;
+    border: 1px solid #e3e3e6;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(17, 18, 20, 0.03);
+}
+
+.reports-export-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2124;
+}
+
+.reports-export-group-title .sugarcommerce-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: #6d7175;
+}
+
+/* A group that starts closed: its heading opens it, with a chevron of its
+   own in place of the browser's triangle. */
+details.reports-export-group:not([open]) {
+    padding-bottom: 20px;
+}
+
+.reports-export-group-summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+}
+
+.reports-export-group-summary::-webkit-details-marker {
+    display: none;
+}
+
+.reports-export-group-summary .reports-export-group-title {
+    margin: 0;
+}
+
+.reports-export-group-summary .reports-export-group-title::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: 4px;
+    border-right: 1.5px solid #6d7175;
+    border-bottom: 1.5px solid #6d7175;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+details[open] > .reports-export-group-summary .reports-export-group-title::after {
+    transform: translateY(1px) rotate(-135deg);
+}
+
+details[open] > .reports-export-group-summary {
+    margin-bottom: 4px;
+}
+
+.reports-export-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The icon, the words, the button; what the controls show as they run --
+   the bar, the line under it, the link, what went wrong -- goes under the
+   words, as wide as the words and the button together. */
+.reports-export-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    column-gap: 14px;
+    align-items: start;
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid #f0f0f1;
+}
+
+.reports-export-row:first-child {
+    border-top: 0;
+}
+
+.reports-export-icon {
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 20%;
+    background: #eef2f7;
+    color: #646970;
+}
+
+.reports-export-icon .sugarcommerce-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.reports-export-text {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.reports-export-row .reports-export-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #1f2124;
+}
+
+.reports-export-row .reports-export-description {
+    flex: none;
+    margin: 1px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6d7175;
+}
+
+.reports-export-row .reports-export-note {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #8c8f94;
+}
+
+/* The controls lend their parts to the row's grid. */
+.reports-export-row > .sugarcommerce-exports {
+    display: contents;
+}
+
+.reports-export-row .sugarcommerce-exports-actions {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-content: flex-end;
+}
+
+.reports-export-row .sugarcommerce-exports-progress,
+.reports-export-row .sugarcommerce-exports-ready,
+.reports-export-row .sugarcommerce-exports-error,
+.reports-export-row .sugarcommerce-exports-background {
+    grid-column: 2 / 4;
+    margin-top: 10px;
+}
+
+/* Options: a quiet link that opens the filters under the row's words, with
+   how many are set beside it. */
+.reports-export-options {
+    margin-top: 6px;
+}
+
+.reports-export-options > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.reports-export-options > summary::-webkit-details-marker {
+    display: none;
+}
+
+.reports-export-options > summary:hover {
+    text-decoration: underline;
+}
+
+.reports-export-options-count {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    background: #f0f0f1;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    color: #1f2124;
+}
+
+.reports-export-options-count[hidden] {
+    display: none;
+}
+
+.reports-export-row .reports-export-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin: 10px 0 2px;
+}
+
+.reports-export-row .reports-export-filters .reports-filter-field {
+    width: auto;
+    min-width: 160px;
+    max-width: 260px;
+}
+
+/* A phone: the button goes under the words, where a thumb finds it. */
+@media screen and (max-width: 600px) {
+    .reports-export-group {
+        padding: 16px 16px 4px;
+    }
+
+    .reports-export-row {
+        grid-template-columns: 32px minmax(0, 1fr);
+    }
+
+    .reports-export-row .sugarcommerce-exports-actions {
+        grid-column: 2;
+        grid-row: auto;
+        justify-content: flex-start;
+        margin-top: 10px;
+    }
+
+    .reports-export-row .sugarcommerce-exports-progress,
+    .reports-export-row .sugarcommerce-exports-ready,
+    .reports-export-row .sugarcommerce-exports-error,
+    .reports-export-row .sugarcommerce-exports-background {
+        grid-column: 2;
+    }
+
+    .reports-export-row .reports-export-filters .reports-filter-field {
+        max-width: none;
+        width: 100%;
+    }
+}
+
 /* An empty table is the same empty card as an empty list: the icon in its
    circle over the sentence, in a soft box. The container runs edge to edge
    for the rows' sake, so the box is inset from it -- a band across the

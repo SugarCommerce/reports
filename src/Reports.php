@@ -129,6 +129,12 @@ class Reports {
 		'tabs'             => [],
 		'components'       => [],
 		'exports'          => [],
+
+        // How a tab's exports are drawn: 'grid', cards side by side, or
+        // 'list', rows under the headings of export_groups -- id => label,
+        // icon, collapsed, hidden -- which each export names as its group.
+		'exports_layout'   => 'grid',
+		'export_groups'    => [],
 		'show_title'       => true,
 		'show_tabs'        => true,
 		'show_date_picker' => true,
