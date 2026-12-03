@@ -265,6 +265,31 @@ if ( ! function_exists( 'delete_transient' ) ) {
 	}
 }
 
+/*
+ * The object cache StampedCache keeps answers in when the site has a
+ * persistent one. $GLOBALS['rp_object_cache'] set to an array is a site
+ * with one; unset, there is none and transients are used.
+ */
+if ( ! function_exists( 'wp_using_ext_object_cache' ) ) {
+	function wp_using_ext_object_cache() {
+		return isset( $GLOBALS['rp_object_cache'] );
+	}
+}
+
+if ( ! function_exists( 'wp_cache_get' ) ) {
+	function wp_cache_get( $key, $group = '' ) {
+		return $GLOBALS['rp_object_cache'][ $group ][ $key ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'wp_cache_set' ) ) {
+	function wp_cache_set( $key, $value, $group = '', $expire = 0 ) {
+		$GLOBALS['rp_object_cache'][ $group ][ $key ] = $value;
+
+		return true;
+	}
+}
+
 if ( ! class_exists( 'WP_REST_Response' ) ) {
 	class WP_REST_Response {
 

@@ -407,6 +407,60 @@ never served as it was for the rest of the day.
 $cache = new Cache( 'myplugin_stats', 'myplugin_report_cache_seconds', Cache::LIVE, MYPLUGIN_VERSION );
 ```
 
+### Keeping figures until a record changes
+
+`Cache` lets a figure go stale for a while. `StampedCache` keeps one until it
+is wrong, the way WooCommerce keeps its report figures and WordPress its query
+results: each kind of record the plugin names (`order`, `customer`, `cart`...)
+has a stamp, every answer is kept under the stamps of the kinds it reads, and
+a write to a kind moves its stamp. Nothing is deleted -- an answer from before
+the write is under a key nobody asks for again, and expires (six hours at
+most, `StampedCache::TTL`, or the fifth argument).
+
+```php
+use SugarCommerce\Reports\StampedCache;
+
+$cache = new StampedCache(
+	'myplugin_stats_version',                              // the option holding the stamps
+	'myplugin_stats',                                      // object cache group, transient prefix
+	fn() => [ myplugin_currency(), get_locale(), MYPLUGIN_VERSION ],
+	[ 'order', 'customer' ]                                // what an answer reads when it names nothing
+);
+
+// The plugin says when a kind is written to.
+add_action( 'myplugin_add_order', fn() => $cache->bump( 'order' ) );
+add_action( 'myplugin_add_cart', fn() => $cache->bump( 'cart' ) );
+
+// A basket moves the carts' stamp: the funnel is worked out again, the revenue is not.
+$revenue = $cache->remember( 'revenue', [ $range ], fn() => myplugin_revenue( $range ) );
+$funnel  = $cache->remember( 'funnel', [ $range ], fn() => myplugin_funnel( $range ), [ 'cart', 'order' ] );
+```
+
+* **Stamps move once, as the request ends.** `bump()` hooks `flush()` to
+  `shutdown`, so an import of a thousand orders is one option write. The
+  stamps are an autoloaded option, not the object cache's `last_changed`,
+  which is new on every request on a host with no persistent cache.
+* **A request that wrote reads afresh.** From its first write to a kind, it
+  works out every answer that reads that kind and keeps none of them -- the
+  stamps have not moved yet, so anything stored under them is from before.
+  An answer during whose working out a write to what it reads happened is not
+  kept either, nor remembered for the request after any write.
+* **The request remembers.** An answer is worked out once a request, kept or
+  not; any `bump()` forgets them all. `memo()` is that alone, for a figure
+  that changes with the clock and so is never stored.
+* **The context is part of every key**: the third argument, a list or a
+  closure asked on every lookup (a closure, not any callable, so a list that
+  happens to name a class and a method is not called). Name the plugin's
+  version and anything a setting changes, and an update or a new setting
+  finds nothing kept before it.
+* **Where it is kept**: the object cache under the group with a persistent
+  one, else a transient `{group}_{hash}`; stored as `[ 'answer' => $value ]`,
+  so null and false are kept like any other value. The key is `{name}_` and an
+  md5 of `[ $args, ...$context ]`, then an md5 of that and the stamps it reads.
+* **Each plugin its own**: an option and a group per instance, so two never
+  retire each other's answers. `forget()` starts a new request, for tests that
+  are many in one process (`flush()` first, or the writes are dropped).
+
 ## Whose days: UTC or the site's
 
 A date range reaches every `data_callback` as `start` and `end` in UTC, for a
@@ -745,7 +799,8 @@ again and fails when the result differs from what was committed.
 * `src/Registry.php`, `Datasets.php` (series for charts), `Format.php`,
   `Pictures.php` (a row's picture, drawn for the page and the refresh
   alike), `EmptyState.php` (the icon over an empty card), `Cache.php`
-  (figures kept for a while), and
+  (figures kept for a while), `StampedCache.php` (figures kept until a
+  record they read changes), and
   `src/Utils/Runtime.php` (hook, handle and route names).
 * `src/` is PHP only. The script's sources are in `assets/js/`, built to
   `assets/build/`; the styles are in `assets/css/`.
