@@ -84,7 +84,13 @@ trait ChartRenderer {
         ?>
         <div class="reports-chart-wrapper <?php echo esc_attr( $width_class . ' ' . ( $component['class'] ?? '' ) ); ?>"
             data-component-id="<?php echo esc_attr( $component_id ); ?>"
-            data-ajax-refresh="<?php echo $refresh ? 'true' : 'false'; ?>">
+            data-ajax-refresh="<?php echo $refresh ? 'true' : 'false'; ?>"
+            <?php
+            // With `hide_when_empty`, a period with no series takes no
+            // room: the card is there, hidden, for a refresh that has some.
+            echo ! empty( $component['hide_when_empty'] ) && EmptyState::nothing( [ 'datasets' => $datasets ] ) ? 'hidden' : '';
+            ?>
+            >
 
             <?php if ( '' !== $title || is_array( $headline ) ) : ?>
                 <?php $period_label = ( $component['show_period'] ?? true ) ? $this->get_period_label() : ''; ?>

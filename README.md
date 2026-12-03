@@ -206,9 +206,9 @@ range and the component -- or whatever its `render_callback` prints.
 script fills in later. A component with `ajax_refresh` false is left out of
 the in-place refresh.
 
-A breakdown, a map, a ring or a waterfall takes `hide_when_empty` too: a
-period whose callback answers no rows draws the card `hidden`, and a
-refresh carries `hidden` (true or false) so the card comes back when a
+A breakdown, a chart, a map, a ring, a share bar or a waterfall takes
+`hide_when_empty` too: a period whose callback answers no rows (a chart:
+no series but a comparison) draws the card `hidden`, and a refresh carries `hidden` (true or false) so the card comes back when a
 period has something -- "By gateway" on a shop that used one gateway that
 month says nothing rather than a ring of one part.
 
@@ -274,10 +274,18 @@ refresh alike, so the script only shows tooltips.
   `Ring::COLOURS`, the admin's blue then a categorical order validated for
   colour-blind separation -- in a fixed order, and the legend beside it
   names each with its figure and share. Its middle is the whole, shortened.
+* A **share** bar is a ring laid flat, for a full-width card: the same
+  `rows`, one horizontal bar cut into segments and the legend under it. A
+  row may give its own `colour`, so a series keeps its colour whatever
+  else is in the period (`Palette::distinct()` gives the rest). Every
+  segment is at least a few pixels wide, so a tiny share still shows; its
+  real share is in the legend and its tooltip.
 * A **waterfall** walks from a `start` through `less` and `add` steps to a
   `total`: each a bar on one scale where it falls, its figure signed, a
   step's share of the start beside it. An `optional` step of nought is left
   out.
+* A tile's callback may return **`note`**: a muted second line under the
+  figure ("2.9% of what was paid"), replaced by a refresh.
 * A tile's callback may return **`trend`**: the period's buckets, each a
   `label` and a `value` in the tile's format, drawn under the figure as a
   line (or bars, `trend_style => 'bars'`) with a tooltip per bucket.
@@ -663,6 +671,10 @@ nothing moves when it loads, and is loaded lazily.
 	],
 ],
 ```
+* A table column given as an array may carry a **`tooltip`**: a short line
+  that says what the column means ("You keep: paid, minus refunds and
+  fees"), shown when the heading is pointed at and given to a screen reader
+  as the heading's description. The heading is underlined with dots.
 * The library's own -- the arrow beside a change, the caret on the date
   picker, the calendar under the exports and the empty screen's chart -- are
   Heroicons outline.

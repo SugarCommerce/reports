@@ -135,6 +135,28 @@ describe( 'a tile', () => {
 		expect( change().dataset.tone ).toBeUndefined();
 	} );
 
+	test( 'its muted note, made when the page had none and kept when not sent', () => {
+		const element = tile();
+
+		updateTile( element, { note: '2.9% of what was paid' }, ARROWS );
+
+		const note = element.querySelector( '.reports-tile-note' );
+
+		expect( note.textContent ).toBe( '2.9% of what was paid' );
+		expect( note.previousElementSibling.className ).toBe(
+			'reports-tile-value'
+		);
+
+		updateTile( element, { value: 3 }, ARROWS );
+		expect( note.textContent ).toBe( '2.9% of what was paid' );
+
+		updateTile( element, { note: '' }, ARROWS );
+		expect( element.querySelectorAll( '.reports-tile-note' ) ).toHaveLength(
+			1
+		);
+		expect( note.textContent ).toBe( '' );
+	} );
+
 	test( 'no arrows handed over: the figure alone', () => {
 		updateTile(
 			tile(),

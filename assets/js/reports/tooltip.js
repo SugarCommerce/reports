@@ -106,11 +106,11 @@ export function bindTips( root, tooltip ) {
 		const target =
 			event.target instanceof window.Element ? event.target : null;
 		const tipped = target?.closest( '[data-tip]' );
-		const ring = target?.closest( '.reports-ring' );
+		const ring = target?.closest( '.reports-ring, .reports-share' );
 
 		clear();
 
-		// A ring lights the part under the pointer, from the ring or from
+		// A ring or a share bar lights the part under the pointer, from it or from
 		// its row in the legend.
 		if ( ring && root.contains( ring ) ) {
 			const part = target.closest( '[data-index]' );

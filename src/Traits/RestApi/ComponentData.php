@@ -189,7 +189,7 @@ trait ComponentData {
 						break;
 
 					default:
-						// A map, a ring or a waterfall arrives drawn.
+						// A map, a ring, a share bar or a waterfall arrives drawn.
 						$components_data[ $component_id ] = Drawn::is( $type ) ? Drawn::payload( $type, $raw_data, $component ) : [
 							'type' => $type,
 							'data' => $raw_data,
@@ -197,7 +197,7 @@ trait ComponentData {
 				}
 				// A list that hides itself with nothing in it is told
 				// whether this period has anything.
-				if ( ! empty( $component['hide_when_empty'] ) && 'tile' !== $type && 'chart' !== $type ) {
+				if ( ! empty( $component['hide_when_empty'] ) && 'tile' !== $type ) {
 					$components_data[ $component_id ]['hidden'] = EmptyState::nothing( $raw_data );
 				}
 			} catch ( Throwable $e ) {

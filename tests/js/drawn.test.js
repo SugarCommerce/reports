@@ -253,6 +253,28 @@ describe( 'the tooltip', () => {
 		lightRing( ring, null );
 		expect( ring.querySelector( '.is-active' ) ).toBe( null );
 	} );
+
+	test( 'a share bar lights a segment and its legend row together', () => {
+		document.body.innerHTML =
+			'<div id="r"><div class="reports-share"><div class="reports-share-bar"><span class="reports-share-part" data-index="0" data-tip="Stripe&#10;£75.00 · 75.0%"></span><span class="reports-share-part" data-index="1"></span></div><ul><li class="reports-ring-row" data-index="0"></li><li class="reports-ring-row" data-index="1"></li></ul></div></div>';
+
+		const root = document.getElementById( 'r' );
+		const share = root.querySelector( '.reports-share' );
+		const tooltip = createTooltip( document );
+
+		bindTips( root, tooltip );
+		root.querySelector( '.reports-share-part' ).dispatchEvent(
+			new window.MouseEvent( 'pointermove', { bubbles: true } )
+		);
+
+		expect( share.classList.contains( 'has-active' ) ).toBe( true );
+		expect(
+			[ ...share.querySelectorAll( '.is-active' ) ].map( ( part ) =>
+				part.getAttribute( 'data-index' )
+			)
+		).toEqual( [ '0', '0' ] );
+		expect( tooltip.element.textContent ).toContain( '75.0%' );
+	} );
 } );
 
 describe( 'a short tile figure', () => {

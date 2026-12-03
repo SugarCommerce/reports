@@ -119,13 +119,15 @@ trait TableRenderer {
                             foreach ( $columns as $key => $column ) :
                                 $column_key   = is_string( $key ) ? $key : $column;
                                 $column_label = is_array( $column ) ? ( $column['label'] ?? $key ) : $column;
+                                $column_tip   = is_array( $column ) ? trim( wp_strip_all_tags( (string) ( $column['tooltip'] ?? '' ) ) ) : '';
                                 $is_sortable = $component['sortable'] ?? false;
                                 if ( is_array( $column ) && isset( $column['sortable'] ) ) {
                                     $is_sortable = $column['sortable'];
                                 }
                                 ?>
-                                <th class="<?php echo $is_sortable ? 'sortable' : ''; ?>"
-                                    data-column="<?php echo esc_attr( $column_key ); ?>">
+                                <th class="<?php echo esc_attr( trim( ( $is_sortable ? 'sortable' : '' ) . ( '' !== $column_tip ? ' has-tip' : '' ) ) ); ?>"
+                                    data-column="<?php echo esc_attr( $column_key ); ?>"
+                                    <?php echo '' !== $column_tip ? 'data-tip="' . esc_attr( $column_tip ) . '" aria-description="' . esc_attr( $column_tip ) . '"' : ''; ?>>
                                     <?php echo esc_html( $column_label ); ?>
                                 </th>
                             <?php endforeach; ?>

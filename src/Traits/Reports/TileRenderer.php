@@ -102,6 +102,11 @@ trait TileRenderer {
             echo Trend::html( $data['trend'] ?? null, $component ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built.
             ?>
 
+            <?php if ( is_array( $data ) && array_key_exists( 'note', $data ) ) : ?>
+                <?php // A muted second line, when the callback gave one: a refresh replaces it. ?>
+                <p class="reports-tile-note"><?php echo esc_html( (string) $data['note'] ); ?></p>
+            <?php endif; ?>
+
             <?php if ( ! empty( $component['sparkline'] ) ) : ?>
                 <?php
                 /*

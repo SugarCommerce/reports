@@ -116,6 +116,22 @@ export function updateTile( tile, values, icons ) {
 		);
 	}
 
+	// The muted line under the figure (and its trend), when the tile has
+	// one.
+	if ( values.note !== undefined ) {
+		let note = one( '.reports-tile-note', tile );
+
+		if ( ! note ) {
+			note = make( 'p', 'reports-tile-note' );
+			(
+				one( '.reports-tile-trend', tile ) ||
+				one( '.reports-tile-value', tile )
+			)?.after( note );
+		}
+
+		note.textContent = values.note || '';
+	}
+
 	if ( values.change === undefined ) {
 		return;
 	}

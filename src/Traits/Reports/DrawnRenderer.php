@@ -23,7 +23,7 @@ use SugarCommerce\Reports\EmptyState;
 trait DrawnRenderer {
 
 	/**
-	 * A map, a ring or a waterfall, in its card.
+	 * A map, a ring, a share bar or a waterfall, in its card.
 	 *
 	 * @param string               $component_id The component.
 	 * @param array<string, mixed> $component    Its configuration.

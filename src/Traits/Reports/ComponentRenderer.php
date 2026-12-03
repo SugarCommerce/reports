@@ -137,6 +137,7 @@ trait ComponentRenderer {
 
             case 'map':
             case 'ring':
+            case 'share':
             case 'waterfall':
                 $this->render_drawn( $component_id, $component );
                 break;

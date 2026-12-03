@@ -107,6 +107,10 @@ final class TileData {
 			$payload['exact_value'] = $exact;
 		}
 
+		if ( array_key_exists( 'note', $raw ) ) {
+			$payload['note'] = wp_strip_all_tags( (string) $raw['note'] );
+		}
+
 		if ( array_key_exists( 'trend', $raw ) ) {
 			$payload['trend_html'] = Trend::html( $raw['trend'], $component );
 		}

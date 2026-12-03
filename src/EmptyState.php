@@ -78,7 +78,8 @@ final class EmptyState {
 
 	/**
 	 * Whether what a list's callback answered has no rows: a breakdown, a
-	 * stat list, a table, a map, a ring or a waterfall.
+	 * stat list, a table, a map, a ring, a share bar or a waterfall -- or,
+	 * for a chart, no series.
 	 *
 	 * @param mixed $raw What the callback answered.
 	 *
@@ -86,6 +87,12 @@ final class EmptyState {
 	 */
 	public static function nothing( mixed $raw ): bool {
 		$raw = (array) $raw;
+
+		// A chart: no series of its own, a line of the period before not
+		// being something that happened in this one.
+		if ( array_key_exists( 'datasets', $raw ) ) {
+			return [] === array_filter( (array) $raw['datasets'], static fn( $set ): bool => is_array( $set ) && empty( $set['comparison'] ) );
+		}
 
 		return [] === (array) ( $raw['rows'] ?? $raw );
 	}

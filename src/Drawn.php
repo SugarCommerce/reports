@@ -1,6 +1,7 @@
 <?php
 /**
- * The components drawn whole on the server: a map, a ring, a waterfall.
+ * The components drawn whole on the server: a map, a ring, a share bar,
+ * a waterfall.
  *
  * @package     SugarCommerce\Reports
  * @copyright   Copyright (c) 2026, ArrayPress Limited
@@ -29,6 +30,7 @@ final class Drawn {
 	public const array TYPES = [
 		'map'       => Map::class,
 		'ring'      => Ring::class,
+		'share'     => Share::class,
 		'waterfall' => Waterfall::class,
 	];
 
