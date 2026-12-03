@@ -2600,6 +2600,27 @@ details[open] > .reports-export-group-summary {
     margin-top: 10px;
 }
 
+/* Fifteen primary buttons down a page shout; a row's is the quiet one, as
+   core's secondary button is, and still the theme's colour. */
+.reports-export-row .sugarcommerce-exports-start.button-primary {
+    border-color: var(--wp-admin-theme-color, #2271b1);
+    background: #fff;
+    color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.reports-export-row .sugarcommerce-exports-start.button-primary:hover,
+.reports-export-row .sugarcommerce-exports-start.button-primary:focus {
+    border-color: var(--wp-admin-theme-color-darker-10, #135e96);
+    background: #f6f7f7;
+    color: var(--wp-admin-theme-color-darker-10, #135e96);
+}
+
+/* What the page says about a run in the background is the line to read. */
+.reports-export-row .sugarcommerce-exports-note {
+    font-size: 13px;
+    color: #1f2124;
+}
+
 /* Options: a quiet link that opens the filters under the row's words, with
    how many are set beside it. */
 .reports-export-options {
