@@ -56,7 +56,7 @@ final class PermissionTest extends TestCase {
 	/**
 	 * A request for one.
 	 *
-	 * @param array<string, string> $params Query parameters.
+	 * @param array<string, mixed> $params Query parameters.
 	 *
 	 * @return WP_REST_Request
 	 */
@@ -125,5 +125,22 @@ final class PermissionTest extends TestCase {
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 404, $result->get_error_data()['status'] ?? null );
+	}
+
+	/**
+	 * No report named, or something that is not a name: a 400, never a
+	 * fatal error.
+	 *
+	 * WordPress asks a route's permission callback for the `Allow` header
+	 * even when the arguments failed their own checks, so this sees the
+	 * request as it came: `report_id` missing, or an array.
+	 */
+	public function test_a_missing_or_malformed_report_id_is_a_bad_request(): void {
+		foreach ( [ [], [ 'report_id' => [ 'takings' ] ], [ 'report_id' => '' ] ] as $params ) {
+			$result = RestApi::check_permissions( $this->request( $params ) );
+
+			$this->assertInstanceOf( \WP_Error::class, $result );
+			$this->assertSame( 400, $result->get_error_data()['status'] ?? null );
+		}
 	}
 }
