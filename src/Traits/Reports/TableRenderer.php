@@ -14,6 +14,7 @@ namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\EmptyState;
 use SugarCommerce\Reports\Pictures;
+use SugarCommerce\Text\Text;
 
 /**
  * The tables inside a report, which are not list tables.
@@ -69,7 +70,7 @@ trait TableRenderer {
         foreach ( $row_actions as $action_key => $action ) {
             $js_row_actions[] = [
 				'key'     => $action_key,
-				'label'   => $action['label'] ?? ucfirst( $action_key ),
+				'label'   => $action['label'] ?? Text::humanize( (string) $action_key ),
 				'url'     => $action['url'] ?? '#',
 				'class'   => $action['class'] ?? '',
 				'confirm' => $action['confirm'] ?? '',
@@ -191,7 +192,7 @@ trait TableRenderer {
         $action_links = [];
 
         foreach ( $actions as $action_key => $action ) {
-            $label   = $action['label'] ?? ucfirst( $action_key );
+            $label   = $action['label'] ?? Text::humanize( (string) $action_key );
             $class   = $action['class'] ?? '';
             $confirm = $action['confirm'] ?? '';
             $url     = '#';

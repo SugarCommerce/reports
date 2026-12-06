@@ -17,6 +17,7 @@ use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Support\PageHeader;
 use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\RestApi;
+use SugarCommerce\Text\Text;
 
 /**
  * The page around the components: the heading, the tabs, the filter bar.
@@ -342,7 +343,7 @@ trait PageRenderer {
     protected function render_filter_field( string $filter_key, array $filter ): void {
         $name  = 'filter_' . $filter_key;
         $type  = (string) ( $filter['type'] ?? 'select' );
-        $label = (string) ( $filter['label'] ?? ucfirst( $filter_key ) );
+        $label = (string) ( $filter['label'] ?? Text::humanize( $filter_key ) );
 
         // A list for a multiselect, a string for anything else -- the same
         // reading the callbacks get, so the control shows what they filtered

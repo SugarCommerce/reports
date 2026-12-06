@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Text\Text;
 
 /**
  * Trait ConfigParser
@@ -91,7 +92,7 @@ trait ConfigParser {
 		} else {
 			// Full array format
 			$this->tabs[ $key ] = wp_parse_args( $tab, [
-				'label'           => ucfirst( $key ),
+				'label'           => Text::humanize( $key ),
 				'icon'            => '',
 				'render_callback' => null,
 			] );
@@ -257,7 +258,7 @@ trait ConfigParser {
 	protected function normalize_component( string $key, array $component, string $first_tab ): array {
 		$defaults = [
 			'type'          => 'tile',
-			'title'         => ucfirst( str_replace( [ '_', '-' ], ' ', $key ) ),
+			'title'         => Text::humanize( $key ),
 			'description'   => '',
 			'tab'           => $first_tab,
 			'order'         => 10,
@@ -384,7 +385,7 @@ trait ConfigParser {
 	 */
 	protected function normalize_export( string $key, array $export, string $first_tab ): array {
 		$defaults = [
-			'title'         => ucfirst( str_replace( [ '_', '-' ], ' ', $key ) ),
+			'title'         => Text::humanize( $key ),
 			'description'   => '',
 			'tab'           => $first_tab,
 			'filename'      => $key,

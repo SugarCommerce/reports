@@ -120,6 +120,16 @@ final class ConfigTest extends TestCase {
 	}
 
 	/**
+	 * A key of several words is named as words: `top_products` is "Top
+	 * products", not "Top_products".
+	 */
+	public function test_a_tab_named_after_a_key_of_several_words_reads_as_words(): void {
+		$parsed = $this->parse( [ 'tabs' => [ 'top_products' => [ 'icon' => 'dashicons-chart-bar' ] ] ] );
+
+		$this->assertSame( 'Top products', $parsed->tabs['top_products']['label'] );
+	}
+
+	/**
 	 * A component with no tab goes in the first one.
 	 *
 	 * The first, not `default`: a report that declares tabs has no tab called
