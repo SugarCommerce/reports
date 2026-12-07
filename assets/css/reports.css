@@ -1660,6 +1660,19 @@ span.reports-row-sign {
     min-width: 0;
 }
 
+/* A quieter second line under what a cell names -- the price of a
+   product, say -- as the lists draw one: a step smaller and grey, one
+   line, cut short. */
+.reports-cell-meta {
+    display: block;
+    overflow: hidden;
+    color: #6b6f75;
+    font-size: 12px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .reports-breakdown-track {
     grid-column: 2;
     grid-row: 1;
