@@ -114,7 +114,7 @@
       "/tests/bootstrap.php",
       "/tests/stubs.php",
       "/tests/stubs/",
-      "/tests/SelfReferences.php"
+      "/tests/Package/SelfReferences.php"
     ]
   },
   "config": {
