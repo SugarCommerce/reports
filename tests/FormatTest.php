@@ -379,4 +379,13 @@ final class FormatTest extends TestCase {
 		$this->assertSame( '1,204', Format::value( 1204.0, 'number' ) );
 		$this->assertSame( '1,204', Format::value( '1204.0', 'number' ) );
 	}
+
+	/**
+	 * A tile's value and the one before may come as strings, as a database
+	 * row gives them; the change is worked out from them all the same.
+	 */
+	public function test_a_tiles_change_takes_numbers_given_as_strings(): void {
+		$this->assertSame( [ 12.5, 'up' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => '4' ] ) );
+		$this->assertSame( [ 10.0, 'down' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => 5 ] ) );
+	}
 }

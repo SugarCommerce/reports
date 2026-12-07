@@ -412,8 +412,9 @@ final class Format {
 		$previous = $raw['previous_value'] ?? null;
 		$change   = $raw['change'] ?? null;
 
+		// A callback may give numbers as strings ("4.5"), as a database row does.
 		if ( null === $change && null !== $previous && is_numeric( $value ) && is_numeric( $previous ) && 0.0 !== (float) $previous ) {
-			$change = ( ( $value - $previous ) / abs( $previous ) ) * 100;
+			$change = ( ( (float) $value - (float) $previous ) / abs( (float) $previous ) ) * 100;
 
 			return [ abs( $change ), $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' ) ];
 		}
