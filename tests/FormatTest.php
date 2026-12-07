@@ -144,6 +144,15 @@ final class FormatTest extends TestCase {
 	}
 
 	/**
+	 * A rate with nothing to be a share of is a dash, not 0%.
+	 */
+	public function test_a_percentage_of_nothing_is_a_dash(): void {
+		$this->assertSame( '—', $this->renderer()->format( null, 'percentage' ) );
+		$this->assertSame( '—', $this->renderer()->format( '—', 'percentage' ) );
+		$this->assertSame( '—', Format::value( '', 'percentage' ) );
+	}
+
+	/**
 	 * A whole number has no decimal places, and a fractional one has two.
 	 *
 	 * A count of orders reading `1,204.00` is the thing this avoids.

@@ -100,7 +100,10 @@ final class Format {
 				return Money::format( self::minor_units( $value, $currency ), [ 'currency' => $currency ] );
 
 			case 'percentage':
-				return Numbers::percent_i18n( (float) $value, 1 );
+				// A rate with nothing to be a share of -- no checkouts to
+				// pay, no orders to refund -- is a dash, not 0%: nought
+				// would say something happened none of the time.
+				return is_numeric( $value ) ? Numbers::percent_i18n( (float) $value, 1 ) : '—';
 
 			case 'number':
 				// Decimals only when there are some: a count of orders
