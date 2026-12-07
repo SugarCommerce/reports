@@ -83,6 +83,10 @@ trait TileRenderer {
 					</span>
                 <?php endif; ?>
                 <span class="reports-tile-label"><?php echo esc_html( $label ); ?></span>
+                <?php if ( is_array( $data ) && array_key_exists( 'state', $data ) ) : ?>
+                    <?php // Where the figure stands against a line: "Fine", "At risk". A refresh replaces it. ?>
+                    <?php echo TileData::state_html( $data['state'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped as it is built. ?>
+                <?php endif; ?>
             </div>
 
             <?php

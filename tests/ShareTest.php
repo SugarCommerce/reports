@@ -155,6 +155,65 @@ final class ShareTest extends TestCase {
 	}
 
 	/**
+	 * A tile's state is a pill on its title row, sent by a refresh; one
+	 * with no words is none, and a tone nobody knows is neutral.
+	 */
+	public function test_a_tile_carries_a_state(): void {
+		$renderer = self::renderer();
+
+		$tile = $renderer->draw(
+			'rate',
+			[
+				'type'          => 'tile',
+				'title'         => 'Dispute rate',
+				'data_callback' => static fn(): array => [
+					'value' => '0.9%',
+					'state' => [
+						'label' => 'At <b>risk</b>',
+						'tone'  => 'bad',
+					],
+				],
+			]
+		);
+
+		$this->assertStringContainsString( '<span class="reports-tile-state" data-tone="bad">At risk</span>', $tile );
+
+		$plain = $renderer->draw(
+			'plain',
+			[
+				'type'          => 'tile',
+				'title'         => 'Orders',
+				'data_callback' => static fn(): array => [ 'value' => 3 ],
+			]
+		);
+
+		$this->assertStringNotContainsString( 'reports-tile-state', $plain );
+
+		$payload = TileData::payload(
+			[
+				'value' => 1,
+				'state' => [
+					'label' => 'Watch',
+					'tone'  => 'orange',
+				],
+			],
+			[],
+			false
+		);
+
+		$this->assertSame(
+			[
+				'label' => 'Watch',
+				'tone'  => 'neutral',
+			],
+			$payload['state']
+		);
+		$this->assertNull( TileData::payload( [ 'state' => [ 'label' => '' ] ], [], false )['state'] );
+		$this->assertArrayNotHasKey( 'state', TileData::payload( [ 'value' => 1 ], [], false ) );
+		$this->assertStringContainsString( 'hidden', TileData::state_html( null ) );
+	}
+
+	/**
 	 * A column's tooltip is on its heading, for the pointer and a screen
 	 * reader; a column without one is as it was.
 	 */

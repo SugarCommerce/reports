@@ -877,6 +877,39 @@
     stroke-width: 2;
 }
 
+/* Where a figure stands against a line -- "Fine", "Watch", "At risk" --
+   as a pill at the end of the title row, in the change's colours. */
+.reports-tile-state {
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    color: #5c5f66;
+    background: #f0f0f2;
+}
+
+.reports-tile-state[hidden] {
+    display: none;
+}
+
+.reports-tile-state[data-tone="good"] {
+    color: #0a6b2e;
+    background: #e7f6ec;
+}
+
+.reports-tile-state[data-tone="warn"] {
+    color: #8a4b00;
+    background: #fcf0dc;
+}
+
+.reports-tile-state[data-tone="bad"] {
+    color: #b32d2e;
+    background: #fcebec;
+}
+
 .reports-tile-note {
     margin: 2px 0 0;
     font-size: 12.5px;

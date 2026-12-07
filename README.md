@@ -286,6 +286,10 @@ refresh alike, so the script only shows tooltips.
   out.
 * A tile's callback may return **`note`**: a muted second line under the
   figure ("2.9% of what was paid"), replaced by a refresh.
+* A tile's callback may return **`state`**: where the figure stands
+  against a line, `[ 'label' => 'At risk', 'tone' => 'bad' ]` (`good`,
+  `warn`, `bad` or `neutral`), drawn as a pill at the end of the title row
+  and replaced by a refresh; `null` hides it.
 * A tile's callback may return **`trend`**: the period's buckets, each a
   `label` and a `value` in the tile's format, drawn under the figure as a
   line (or bars, `trend_style => 'bars'`) with a tooltip per bucket.

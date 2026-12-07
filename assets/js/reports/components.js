@@ -132,6 +132,27 @@ export function updateTile( tile, values, icons ) {
 		note.textContent = values.note || '';
 	}
 
+	// Where the figure stands against a line, in a pill on the title row:
+	// made when the page had none, hidden when the period has none.
+	if ( values.state !== undefined ) {
+		let pill = one( '.reports-tile-state', tile );
+
+		if ( ! pill ) {
+			pill = make( 'span', 'reports-tile-state' );
+			one( '.reports-tile-header', tile )?.append( pill );
+		}
+
+		if ( values.state && values.state.label ) {
+			pill.textContent = values.state.label;
+			pill.dataset.tone = values.state.tone || 'neutral';
+			pill.hidden = false;
+		} else {
+			pill.textContent = '';
+			delete pill.dataset.tone;
+			pill.hidden = true;
+		}
+	}
+
 	if ( values.change === undefined ) {
 		return;
 	}

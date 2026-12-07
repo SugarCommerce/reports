@@ -26,6 +26,11 @@ namespace SugarCommerce\Reports;
 final class TileData {
 
 	/**
+	 * What a state's pill can be coloured as.
+	 */
+	public const TONES = [ 'good', 'warn', 'bad', 'neutral' ];
+
+	/**
 	 * Whether a tile shortens its figure.
 	 *
 	 * @param array<string, mixed> $component The tile.
@@ -115,6 +120,57 @@ final class TileData {
 			$payload['trend_html'] = Trend::html( $raw['trend'], $component );
 		}
 
+		if ( array_key_exists( 'state', $raw ) ) {
+			$payload['state'] = self::state( $raw['state'] );
+		}
+
 		return $payload;
+	}
+
+	/**
+	 * A tile's state, as the page and a refresh both read it: a word in a
+	 * coloured pill beside the title -- "Fine", "Watch", "At risk" -- for a
+	 * figure that is judged against a line, not only compared with the
+	 * period before.
+	 *
+	 * @param mixed $state `label` and `tone` (`good`, `warn`, `bad` or
+	 *                     `neutral`), or anything else for none.
+	 *
+	 * @return array{label: string, tone: string}|null Null for no state.
+	 */
+	public static function state( mixed $state ): ?array {
+		if ( ! is_array( $state ) ) {
+			return null;
+		}
+
+		$label = trim( wp_strip_all_tags( (string) ( $state['label'] ?? '' ) ) );
+		$tone  = (string) ( $state['tone'] ?? '' );
+
+		if ( '' === $label ) {
+			return null;
+		}
+
+		return [
+			'label' => $label,
+			'tone'  => in_array( $tone, self::TONES, true ) ? $tone : 'neutral',
+		];
+	}
+
+	/**
+	 * A tile's state pill.
+	 *
+	 * @param mixed $state As self::state() reads it.
+	 *
+	 * @return string Escaped markup; an empty pill, hidden, for none, so a
+	 *                refresh has somewhere to write one.
+	 */
+	public static function state_html( mixed $state ): string {
+		$state = self::state( $state );
+
+		if ( null === $state ) {
+			return '<span class="reports-tile-state" hidden></span>';
+		}
+
+		return '<span class="reports-tile-state" data-tone="' . esc_attr( $state['tone'] ) . '">' . esc_html( $state['label'] ) . '</span>';
 	}
 }

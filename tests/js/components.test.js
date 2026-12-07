@@ -157,6 +157,36 @@ describe( 'a tile', () => {
 		expect( note.textContent ).toBe( '' );
 	} );
 
+	test( 'its state pill, made on the title row and hidden for none', () => {
+		document.body.innerHTML = `<div class="reports-tile" data-component-id="t"><div class="reports-tile-header"><span class="reports-tile-label">Dispute rate</span></div><div class="reports-tile-value">0.2%</div></div>`;
+
+		const element = document.querySelector( '.reports-tile' );
+
+		updateTile(
+			element,
+			{ state: { label: 'At risk', tone: 'bad' } },
+			ARROWS
+		);
+
+		const pill = element.querySelector(
+			'.reports-tile-header .reports-tile-state'
+		);
+
+		expect( pill.textContent ).toBe( 'At risk' );
+		expect( pill.dataset.tone ).toBe( 'bad' );
+		expect( pill.hidden ).toBe( false );
+
+		updateTile( element, { value: 3 }, ARROWS );
+		expect( pill.textContent ).toBe( 'At risk' );
+
+		updateTile( element, { state: null }, ARROWS );
+		expect(
+			element.querySelectorAll( '.reports-tile-state' )
+		).toHaveLength( 1 );
+		expect( pill.hidden ).toBe( true );
+		expect( pill.dataset.tone ).toBeUndefined();
+	} );
+
 	test( 'no arrows handed over: the figure alone', () => {
 		updateTile(
 			tile(),
