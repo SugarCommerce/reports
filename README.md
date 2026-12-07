@@ -113,6 +113,22 @@ whose legend names the slices (`show_legend`: `auto`, `true` or `false`).
 * A tile's `rising` says what a rise means: `good` (the default), `bad` --
   failed sign-ins, refunds, churn: up is red, down is green, the arrow
   still pointing the way the figure went -- or `neutral`, grey either way.
+* A tile's change is worked out from `value` and `previous_value` so it
+  means something (`Change`): nothing the period before is no chip at all;
+  a count under `change_floor` the period before (10 by default for
+  `number` and `integer`, none for money or shares; 0 turns it off) is said
+  as where it came from -- the arrow and "from 3", not "10,200%" -- and a
+  percentage past 999% is "999%+". A chart's `headline` says the same in
+  words with `Change::sentence( $now, $before, $component )`: "Up 40.0% on
+  the period before", "Up from 3 in the period before". A headline's
+  `direction` of `up` or `down` draws the arrow; `neutral` draws none, the
+  words saying which way.
+* `stacked` bars are drawn as one bar cut into parts: only the stack's
+  outer end rounded, square joins, a 2px gap (the surface showing through)
+  between parts, a part too small to see drawn 3px tall, and a part of
+  nothing neither drawn nor in the tooltip. `stack_gap`, `stack_radius` and
+  `stack_min` (pixels) change the look; a dataset's own `borderRadius` or
+  `borderWidth` is kept.
 * `secondary_axis` is `true` for a count, or `[ 'value_format' => ..., 'label' => ... ]`.
 * `previous_period` is `true`, or `[ 'label' => ..., 'dataset' => 0 ]`: the
   data callback is asked again for the same span before (filters and all)

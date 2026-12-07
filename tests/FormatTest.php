@@ -385,7 +385,9 @@ final class FormatTest extends TestCase {
 	 * row gives them; the change is worked out from them all the same.
 	 */
 	public function test_a_tiles_change_takes_numbers_given_as_strings(): void {
-		$this->assertSame( [ 12.5, 'up' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => '4' ] ) );
-		$this->assertSame( [ 10.0, 'down' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => 5 ] ) );
+		$money = [ 'value_format' => 'decimal' ];
+
+		$this->assertSame( [ 12.5, 'up', '12.5%' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => '4' ], $money ) );
+		$this->assertSame( [ 10.0, 'down', '10.0%' ], Format::tile_change( [ 'value' => '4.5', 'previous_value' => 5 ], $money ) );
 	}
 }

@@ -401,24 +401,38 @@ final class Format {
 
 	/**
 	 * How a tile has changed: what its callback said, or worked out from
-	 * its value and the one before.
+	 * its value and the one before (see Change for the rules -- nothing
+	 * from nothing, "from 3" from a small count, "999%+" past the cap).
 	 *
-	 * @param array<string, mixed> $raw What the callback returned.
+	 * @param array<string, mixed> $raw       What the callback returned.
+	 * @param array<string, mixed> $component The tile: its `value_format`,
+	 *                                        `currency` and `change_floor`.
 	 *
-	 * @return array{0: mixed, 1: mixed} The change, as a size, and its direction.
+	 * @return array{0: mixed, 1: mixed, 2: string|null} The change, as a
+	 *         size, its direction, and what the chip says beside the arrow
+	 *         (null for no chip).
 	 */
-	public static function tile_change( array $raw ): array {
-		$value    = $raw['value'] ?? 0;
-		$previous = $raw['previous_value'] ?? null;
-		$change   = $raw['change'] ?? null;
+	public static function tile_change( array $raw, array $component = [] ): array {
+		$change = $raw['change'] ?? null;
 
 		// A callback may give numbers as strings ("4.5"), as a database row does.
-		if ( null === $change && null !== $previous && is_numeric( $value ) && is_numeric( $previous ) && 0.0 !== (float) $previous ) {
-			$change = ( ( (float) $value - (float) $previous ) / abs( (float) $previous ) ) * 100;
+		if ( null === $change && null !== ( $raw['previous_value'] ?? null ) ) {
+			$worked = Change::between( $raw['value'] ?? 0, $raw['previous_value'], $component );
 
-			return [ abs( $change ), $change > 0 ? 'up' : ( $change < 0 ? 'down' : 'neutral' ) ];
+			return null === $worked
+				? [ null, null, null ]
+				: [ $worked['size'], $worked['direction'], $worked['label'] ];
 		}
 
-		return [ $change, $raw['change_direction'] ?? null ];
+		// Given as a size, said as one; given in words, said as given.
+		$label = null;
+
+		if ( is_numeric( $change ) ) {
+			$label = Change::label( abs( (float) $change ) );
+		} elseif ( is_string( $change ) && '' !== $change ) {
+			$label = $change;
+		}
+
+		return [ $change, $raw['change_direction'] ?? null, $label ];
 	}
 }

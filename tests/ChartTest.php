@@ -311,6 +311,35 @@ final class ChartTest extends TestCase {
 	}
 
 	/**
+	 * A stacked chart's look goes to the script only where the chart gives
+	 * one: the script's own (a 2px gap, a 4px end, 3px least) otherwise.
+	 */
+	public function test_a_stacks_look_goes_to_the_script_when_given(): void {
+		$bars = [
+			'labels'   => [ 'Week 1' ],
+			'datasets' => [ Datasets::bars( 'Blocklist', [ 3 ], '#3858e9', [ 'stack' => 'refused' ] ) ],
+		];
+
+		$plain = $this->config( [ 'chart_type' => 'bar', 'stacked' => true ], $bars );
+
+		$this->assertArrayNotHasKey( 'stack', $plain );
+		$this->assertTrue( $plain['options']['scales']['y']['stacked'] );
+
+		$own = $this->config(
+			[
+				'chart_type'   => 'bar',
+				'stacked'      => true,
+				'stack_gap'    => 3,
+				'stack_radius' => '6',
+				'stack_min'    => -1,
+			],
+			$bars
+		);
+
+		$this->assertEquals( [ 'gap' => 3, 'radius' => 6 ], $own['stack'] );
+	}
+
+	/**
 	 * A caption that happens to name a function is words, not a call.
 	 */
 	public function test_a_caption_naming_a_function_is_not_called(): void {

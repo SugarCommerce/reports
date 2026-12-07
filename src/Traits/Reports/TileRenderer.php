@@ -63,7 +63,7 @@ trait TileRenderer {
         $icon_color     = $component['icon_color'] ?? 'gray';
 
         // Worked out from the value before when the callback did not say.
-        [ $change, $change_direction ] = Format::tile_change( (array) $data );
+        [ $change, $change_direction, $change_label ] = Format::tile_change( (array) $data, $component );
 
         // Get period label from date range
         $period_label = $this->get_period_label();
@@ -133,7 +133,7 @@ trait TileRenderer {
             <?php endif; ?>
 
             <div class="reports-tile-footer">
-                <?php if ( $change !== null && $change_direction ) : ?>
+                <?php if ( null !== $change_label && $change_direction ) : ?>
                     <?php
                     $direction = in_array( $change_direction, [ 'up', 'down' ], true ) ? $change_direction : 'neutral';
                     $tone      = Format::tone( $direction, (string) ( $component['rising'] ?? 'good' ) );
@@ -141,12 +141,11 @@ trait TileRenderer {
                     <div class="reports-tile-change change-<?php echo esc_attr( $direction ); ?>"<?php echo null !== $tone ? ' data-tone="' . esc_attr( $tone ) . '"' : ''; ?>>
                         <?php echo Format::change_icon( $direction ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by the icon helper. ?>
                         <?php
-                        // The magnitude only: the arrow beside it carries the
-                        // direction, so a sign here would say it twice.
-                        // number_format_i18n, not number_format — a German
-                        // admin was reading 1.204,50 in the value above and
-                        // 25.0% in the change below it.
-                        echo esc_html( Format::change_size( (float) $change ) );
+                        // The magnitude only -- "40.3%", or "from 3" for a
+                        // count too small to divide by: the arrow beside it
+                        // carries the direction, so a sign here would say
+                        // it twice. Written as the site writes numbers.
+                        echo esc_html( (string) $change_label );
                         ?>
                     </div>
                 <?php else : ?>

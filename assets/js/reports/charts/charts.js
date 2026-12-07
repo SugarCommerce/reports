@@ -8,6 +8,7 @@ import { all } from '../../lib/dom';
 import { data } from '../../lib/data';
 import { merge } from '../../lib/merge';
 import { styleDataset } from './style';
+import { isStacked, styleStack } from './stack';
 
 /**
  * Say so when a chart has nothing in it.
@@ -95,6 +96,13 @@ export function chartOptions( config ) {
 		config.options || {}
 	);
 
+	// A stack leaves a part of nothing out (styleStack()), and the tooltip
+	// leaves it out too: the week's reasons, not a list of noughts.
+	if ( isStacked( config ) && ! options.plugins.tooltip.filter ) {
+		options.plugins.tooltip.filter = ( item ) =>
+			item.raw !== null && item.raw !== undefined;
+	}
+
 	if ( config.type === 'line' || config.type === 'bar' ) {
 		// A month of days is thirty labels, and thirty labels turned on
 		// their side is a fence under the chart. A handful, read level,
@@ -153,9 +161,11 @@ export function createCharts( { Chart, palette, t } ) {
 			// styled from that, so what the report left to the script is
 			// worked out again from the new data -- not frozen at what it
 			// was for the old.
-			config.data.datasets = config.data.datasets.map(
-				( dataset, index ) =>
-					styleDataset( dataset, config.type, index, palette )
+			config.data.datasets = styleStack(
+				config.data.datasets,
+				config
+			).map( ( dataset, index ) =>
+				styleDataset( dataset, config.type, index, palette )
 			);
 		}
 
@@ -192,7 +202,7 @@ export function createCharts( { Chart, palette, t } ) {
 
 		const type = original?.type || chart.config.type;
 
-		chart.data.datasets = values.datasets.map( ( dataset, index ) => {
+		const merged = values.datasets.map( ( dataset, index ) => {
 			const drawn = {
 				...( original?.data?.datasets?.[ index ] || {} ),
 			};
@@ -200,13 +210,15 @@ export function createCharts( { Chart, palette, t } ) {
 			delete drawn.data;
 			delete drawn.label;
 
-			return styleDataset(
-				{ ...drawn, ...dataset },
-				type,
-				index,
-				palette
-			);
+			return { ...drawn, ...dataset };
 		} );
+
+		chart.data.datasets = styleStack( merged, {
+			...( original || {} ),
+			type,
+		} ).map( ( dataset, index ) =>
+			styleDataset( dataset, type, index, palette )
+		);
 
 		chart.update( 'none' );
 

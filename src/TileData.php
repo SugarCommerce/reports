@@ -93,7 +93,7 @@ final class TileData {
 		$raw   = (array) $raw;
 		$value = $raw['value'] ?? 0;
 
-		[ $change, $direction ] = Format::tile_change( $raw );
+		[ $change, $direction, $label ] = Format::tile_change( $raw, $component );
 		[ $exact, $short ]      = self::figures( $value, $component, $compact );
 
 		$payload = [
@@ -103,8 +103,8 @@ final class TileData {
 			'change'           => $change,
 			'change_direction' => $direction,
 			// Written here, as the page wrote it, so a refresh says "40,3%"
-			// on a German site and not "40.3%".
-			'formatted_change' => null !== $change && is_numeric( $change ) ? Format::change_size( (float) $change ) : null,
+			// on a German site and not "40.3%" -- or "from 3".
+			'formatted_change' => $label,
 			'change_tone'      => is_string( $direction ) ? Format::tone( $direction, (string) ( $component['rising'] ?? 'good' ) ) : null,
 		];
 

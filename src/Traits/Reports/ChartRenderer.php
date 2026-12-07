@@ -74,6 +74,15 @@ trait ChartRenderer {
 			),
         ];
 
+        // A stack's look, where the chart gives one of its own: the gap
+        // between parts, the rounding of its end and the least a part is
+        // drawn, in pixels. The script's defaults are 2, 4 and 3.
+        $stack = self::stack_look( $component );
+
+        if ( [] !== $stack ) {
+            $chart_config['stack'] = $stack;
+        }
+
         $width_class = $this->get_width_class( $component['width'] ?? 'full' );
         $headline    = $this->chart_words( $component, 'headline' );
         $caption     = $this->chart_words( $component, 'caption' );
@@ -165,6 +174,28 @@ trait ChartRenderer {
     }
 
     /**
+     * How a stacked chart's bars are drawn, where it says: `stack_gap`,
+     * `stack_radius` and `stack_min`, in pixels.
+     *
+     * @param array $component Component configuration.
+     *
+     * @return array<string, float> `gap`, `radius` and `min`, those given.
+     */
+    public static function stack_look( array $component ): array {
+        $look = [];
+
+        foreach ( [ 'gap', 'radius', 'min' ] as $key ) {
+            $value = $component[ 'stack_' . $key ] ?? null;
+
+            if ( is_numeric( $value ) && (float) $value >= 0 ) {
+                $look[ $key ] = (float) $value;
+            }
+        }
+
+        return $look;
+    }
+
+    /**
      * A chart's headline or caption for the current range.
      *
      * Either may be given as it is or as a callable handed the range and the
@@ -200,7 +231,9 @@ trait ChartRenderer {
      * @param array $headline {
      *     @type string $value     The figure, formatted.
      *     @type string $change    How it has changed, in words; empty for none.
-     *     @type string $direction up, down or neutral.
+     *     @type string $direction up or down, drawn as an arrow; anything
+     *                             else is neutral and has none -- its words
+     *                             say which way (Change::sentence()).
      * }
      *
      * @return string Markup, escaped.
@@ -214,12 +247,15 @@ trait ChartRenderer {
         }
 
         $direction = (string) ( $headline['direction'] ?? 'neutral' );
-        $direction = isset( Format::CHANGE_ICONS[ $direction ] ) ? $direction : 'neutral';
+        $direction = in_array( $direction, [ 'up', 'down' ], true ) ? $direction : 'neutral';
 
+        // An arrow only for a way it went. A neutral headline's words say
+        // it themselves ("Up from 3 in the period before"), and a dash in
+        // front of them read as a stray mark.
         return $value . sprintf(
             '<div class="reports-tile-change change-%1$s">%2$s%3$s</div>',
             esc_attr( $direction ),
-            Format::change_icon( $direction ),
+            'neutral' === $direction ? '' : Format::change_icon( $direction ),
             esc_html( $change )
         );
     }

@@ -961,6 +961,11 @@
     font-size: 12.5px;
 }
 
+/* A neutral headline is words with no arrow in front: even on both sides. */
+.reports-chart-header .reports-tile-change.change-neutral {
+    padding-left: 10px;
+}
+
 .reports-chart-title {
     /* A line of its own above the figure, and quiet: it names the chart,
        and the figure under it is what is being read. */

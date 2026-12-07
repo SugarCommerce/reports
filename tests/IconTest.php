@@ -230,8 +230,9 @@ final class IconTest extends TestCase {
 	}
 
 	/**
-	 * A chart's headline carries the same arrows, and an unknown direction
-	 * is level.
+	 * A chart's headline carries the same arrows. A neutral one -- or an
+	 * unknown direction -- has none: its words say which way, and a dash
+	 * in front of them read as a stray mark.
 	 */
 	public function test_a_headline_change_is_drawn_with_a_heroicon_arrow(): void {
 		$report = $this->report();
@@ -241,8 +242,12 @@ final class IconTest extends TestCase {
 			$report->call( 'headline_markup', [ 'value' => '1', 'change' => '12%', 'direction' => 'down' ] )
 		);
 		$this->assertStringContainsString(
-			'<div class="reports-tile-change change-neutral">' . self::svg( 'heroicons-outline:minus' ) . '0%</div>',
-			$report->call( 'headline_markup', [ 'value' => '1', 'change' => '0%', 'direction' => 'sideways' ] )
+			'<div class="reports-tile-change change-neutral">Same as the period before</div>',
+			$report->call( 'headline_markup', [ 'value' => '1', 'change' => 'Same as the period before', 'direction' => 'sideways' ] )
+		);
+		$this->assertStringContainsString(
+			'<div class="reports-tile-change change-neutral">Up from 3 in the period before</div>',
+			$report->call( 'headline_markup', [ 'value' => '309', 'change' => 'Up from 3 in the period before', 'direction' => 'neutral' ] )
 		);
 	}
 
