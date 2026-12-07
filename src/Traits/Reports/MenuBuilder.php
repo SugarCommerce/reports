@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Support\PageHeader;
  * The highlighting is the awkward half: core decides what to highlight from
  * the query string alone, and gets it wrong the moment a page is not where
  * its slug says it is — so the parent and the submenu are corrected by hand.
+ *
+ * @since 1.0.0
  */
 trait MenuBuilder {
 
@@ -27,6 +29,7 @@ trait MenuBuilder {
      * Register the admin menu page.
      *
      * @return void
+     * @since 1.0.0
      */
     public function register_menu(): void {
         if ( ! empty( $this->menu_setting( 'parent_slug' ) ) ) {
@@ -79,6 +82,7 @@ trait MenuBuilder {
      * Register help tabs for the reports screen.
      *
      * @return void
+     * @since 1.0.0
      */
     public function register_help_tabs(): void {
         $screen = get_current_screen();
@@ -110,6 +114,7 @@ trait MenuBuilder {
      * @param string $classes Space-separated list of body classes.
      *
      * @return string
+     * @since 1.0.0
      */
     public function add_body_class( string $classes ): string {
         $screen = get_current_screen();
@@ -150,6 +155,7 @@ trait MenuBuilder {
      * @param string $parent_file The parent file.
      *
      * @return string
+     * @since 1.0.0
      */
     public function fix_parent_menu_highlight( string $parent_file ): string {
         global $plugin_page;
@@ -167,6 +173,7 @@ trait MenuBuilder {
      * @param string|null $submenu_file The submenu file.
      *
      * @return string|null
+     * @since 1.0.0
      */
     public function fix_submenu_highlight( ?string $submenu_file ): ?string {
         global $plugin_page;

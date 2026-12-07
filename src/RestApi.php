@@ -23,10 +23,10 @@ use SugarCommerce\Reports\Traits\RestApi\Preferences;
 use SugarCommerce\Reports\Traits\RestApi\Routes;
 
 /**
- * Class RestApi
- *
  * Handles REST API endpoints for reports. Exports have their own, in
  * sugarcommerce/exports.
+ *
+ * @since 1.0.0
  */
 class RestApi {
 
@@ -42,6 +42,7 @@ class RestApi {
 	 * library never register the same routes. See {@see Runtime}.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function rest_namespace(): string {
 		return Runtime::rest_namespace();
@@ -57,6 +58,7 @@ class RestApi {
 	 * @param Throwable $error What was thrown.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function failure( Throwable $error ): string {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && defined( 'WP_DEBUG_DISPLAY' ) && WP_DEBUG_DISPLAY ) {
@@ -84,6 +86,7 @@ class RestApi {
 	 * @param Reports         $report  The report instance.
 	 *
 	 * @return array Date range with UTC and local representations.
+	 * @since 1.0.0
 	 */
 	protected static function get_date_range_from_request( WP_REST_Request $request, Reports $report ): array {
 		return self::date_range(
@@ -103,6 +106,7 @@ class RestApi {
 	 * @param Reports              $report  The report instance.
 	 *
 	 * @return array Date range with UTC and local representations.
+	 * @since 1.0.0
 	 */
 	public static function date_range( array $given, Reports $report ): array {
 		$preset     = $given['date_preset'] ?? null;

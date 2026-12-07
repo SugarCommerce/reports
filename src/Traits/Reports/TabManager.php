@@ -13,9 +13,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 /**
- * Trait TabManager
- *
  * Handles tab navigation and rendering.
+ *
+ * @since 1.0.0
  */
 trait TabManager {
 
@@ -23,6 +23,7 @@ trait TabManager {
 	 * Get the current active tab.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function get_current_tab(): string {
 		if ( empty( $this->tabs ) ) {
@@ -46,6 +47,7 @@ trait TabManager {
 	 * @param string $tab Tab key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function get_tab_url( string $tab ): string {
 		$args = [ 'tab' => $tab ];
@@ -82,6 +84,7 @@ trait TabManager {
 	 * @param array<string, string> $args Extra query arguments.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function page_url( array $args = [] ): string {
 		$parent = (string) ( $this->config['parent_slug'] ?? '' );
@@ -120,6 +123,7 @@ trait TabManager {
 	 * form cannot disagree with the tab links about where the page is.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	protected function page_args(): array {
 		$args  = [];
@@ -136,6 +140,7 @@ trait TabManager {
 	 * @param string $current_tab Currently active tab.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_tabs( string $current_tab ): void {
 		if ( empty( $this->tabs ) ) {
@@ -166,6 +171,7 @@ trait TabManager {
 	 * Check if the current page has multiple tabs.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function has_tabs(): bool {
 		return count( $this->tabs ) > 1;
@@ -175,6 +181,7 @@ trait TabManager {
 	 * Get all tabs.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	public function get_tabs(): array {
 		return $this->tabs;
@@ -186,6 +193,7 @@ trait TabManager {
 	 * @param string $tab Tab key.
 	 *
 	 * @return array|null
+	 * @since 1.0.0
 	 */
 	public function get_tab( string $tab ): ?array {
 		return $this->tabs[ $tab ] ?? null;

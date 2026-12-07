@@ -24,6 +24,8 @@ use WP_REST_Request;
  * keeps the other tabs' choices as they were. The capability check is the
  * report's own, shared with every other route, so somebody who may not read
  * a report may not rearrange it either.
+ *
+ * @since 1.0.0
  */
 trait Preferences {
 
@@ -33,6 +35,7 @@ trait Preferences {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return array<string, mixed>|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function save_screen_options( WP_REST_Request $request ) {
 		$report = Registry::instance()->get( (string) $request->get_param( 'report_id' ) );

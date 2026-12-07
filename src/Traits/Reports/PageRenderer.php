@@ -27,6 +27,8 @@ use SugarCommerce\Text\Text;
  * drawn empty and filled in over REST once the page is up — a report that
  * blocks its own render on nine database queries is a report that feels
  * broken even when it works.
+ *
+ * @since 1.0.0
  */
 trait PageRenderer {
 
@@ -34,6 +36,7 @@ trait PageRenderer {
      * Render the reports page.
      *
      * @return void
+     * @since 1.0.0
      */
     public function render_page(): void {
         if ( ! current_user_can( $this->config['capability'] ) ) {
@@ -80,6 +83,7 @@ trait PageRenderer {
      * @param string $current_tab Current active tab.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_header( string $current_tab ): void {
         $header_title = ! empty( $this->config['header_title'] )
@@ -135,6 +139,7 @@ trait PageRenderer {
      * The tabs, in the shape the kit's header wants.
      *
      * @return array<string, array{label: string, url: string}>
+     * @since 1.0.0
      */
     protected function header_tabs(): array {
         $tabs = [];
@@ -167,6 +172,7 @@ trait PageRenderer {
      * @param string $tab The current tab.
      *
      * @return array<string, mixed>
+     * @since 1.0.0
      */
     public function filters_for( string $tab ): array {
         return array_merge(
@@ -191,6 +197,7 @@ trait PageRenderer {
      * @param array<string, mixed> $filters The current tab's filters.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_controls_bar( array $filters ): void {
         $date    = (bool) ( $this->config['show_date_picker'] ?? true );
@@ -232,6 +239,7 @@ trait PageRenderer {
      * The refresh button, and the "updated just now" it sits beside.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_refresh_controls(): void {
         $show = (bool) ( $this->config['show_refresh'] ?? true );
@@ -274,6 +282,7 @@ trait PageRenderer {
      * @param array $filters Filter configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_filter_bar( array $filters ): void {
         ?>
@@ -339,6 +348,7 @@ trait PageRenderer {
      * @param array<string, mixed> $filter     Its configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_filter_field( string $filter_key, array $filter ): void {
         $name  = 'filter_' . $filter_key;
@@ -401,6 +411,7 @@ trait PageRenderer {
      * @param string $tab Tab key.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_tab_content( string $tab ): void {
         $tab_components = $this->get_components_for_tab( $tab );
@@ -440,6 +451,7 @@ trait PageRenderer {
      * Render empty state.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_empty_state(): void {
         ?>

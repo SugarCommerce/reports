@@ -13,9 +13,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports;
 
 /**
- * Class Registry
- *
  * Singleton registry for managing multiple report pages.
+ *
+ * @since 1.0.0
  */
 class Registry {
 
@@ -37,6 +37,7 @@ class Registry {
 	 * Get singleton instance.
 	 *
 	 * @return Registry
+	 * @since 1.0.0
 	 */
 	public static function instance(): Registry {
 		if ( self::$instance === null ) {
@@ -48,6 +49,8 @@ class Registry {
 
 	/**
 	 * Private constructor for singleton.
+	 *
+	 * @since 1.0.0
 	 */
 	private function __construct() {
 	}
@@ -59,6 +62,7 @@ class Registry {
 	 * @param Reports $reports Reports instance.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, Reports $reports ): void {
 		self::instance()->reports[ $id ] = $reports;
@@ -70,6 +74,7 @@ class Registry {
 	 * @param string $id Reports ID.
 	 *
 	 * @return Reports|null
+	 * @since 1.0.0
 	 */
 	public function get( string $id ): ?Reports {
 		return $this->reports[ $id ] ?? null;
@@ -81,6 +86,7 @@ class Registry {
 	 * @param string $id Reports ID.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $id ): bool {
 		return isset( $this->reports[ $id ] );
@@ -90,6 +96,7 @@ class Registry {
 	 * Get all registered reports pages.
 	 *
 	 * @return array<string, Reports>
+	 * @since 1.0.0
 	 */
 	public function all(): array {
 		return $this->reports;
@@ -101,6 +108,7 @@ class Registry {
 	 * @param string $id Reports ID.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function unregister( string $id ): bool {
 		if ( isset( $this->reports[ $id ] ) ) {

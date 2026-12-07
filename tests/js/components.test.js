@@ -34,6 +34,11 @@ function tile() {
 	return document.querySelector( '.reports-tile' );
 }
 
+/**
+ * The tile's change against the period before.
+ *
+ * @return {Element|null} The change, or null when there is none.
+ */
 const change = () => document.querySelector( '.reports-tile-change' );
 
 describe( 'a tile', () => {

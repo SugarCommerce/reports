@@ -35,6 +35,8 @@ use SugarCommerce\Reports\Utils\Runtime;
  * changes on a report and Screen Options is a drawer people forget exists;
  * burying the main control of the screen inside it is the kind of tidiness
  * that costs more than the clutter did.
+ *
+ * @since 1.0.0
  */
 trait ScreenOptions {
 
@@ -42,6 +44,7 @@ trait ScreenOptions {
 	 * Hook the panel up.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function init_screen_options(): void {
 		add_filter( 'screen_settings', [ $this, 'render_screen_options' ], 10, 2 );
@@ -65,6 +68,7 @@ trait ScreenOptions {
 	 * @param mixed  $screen   The screen it is for.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render_screen_options( string $settings, $screen ): string {
 		if ( ! is_object( $screen ) || ( $screen->id ?? '' ) !== $this->hook_suffix ) {
@@ -117,6 +121,7 @@ trait ScreenOptions {
 	 * @param string $tab One tab's, or every tab's when empty.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function hideable_components( string $tab = '' ): array {
 		$hideable = [];
@@ -150,6 +155,7 @@ trait ScreenOptions {
 	 * @param string[] $shown The ids still ticked.
 	 *
 	 * @return string[] Every id hidden for this user and report, after the change.
+	 * @since 1.0.0
 	 */
 	public function save_hidden_components( string $tab, array $shown ): array {
 		$offered = array_map( 'strval', array_keys( $this->hideable_components( $tab ) ) );
@@ -175,6 +181,7 @@ trait ScreenOptions {
 	 * The ids this user has turned off.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function hidden_components(): array {
 		$hidden = get_user_meta( get_current_user_id(), $this->screen_options_key(), true );
@@ -188,6 +195,7 @@ trait ScreenOptions {
 	 * @param string $component_id The component.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_component_visible( string $component_id ): bool {
 		return ! in_array( $component_id, $this->hidden_components(), true );
@@ -201,6 +209,7 @@ trait ScreenOptions {
 	 * would hide whatever happened to share a name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function screen_options_key(): string {
 		return Runtime::key( 'hidden_components_' . $this->id );

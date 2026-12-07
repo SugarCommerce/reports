@@ -27,6 +27,8 @@ namespace SugarCommerce\Reports;
  *
  * The same answer for the same list, so a chart's lines and a list's bars
  * agree, and a refresh does not repaint them.
+ *
+ * @since 1.0.0
  */
 final class Palette {
 
@@ -50,6 +52,7 @@ final class Palette {
 	 *                                           not given.
 	 *
 	 * @return array<int|string, string> Each series' colour, as `#rrggbb`.
+	 * @since 1.0.0
 	 */
 	public static function distinct( array $wanted, array $palette = Ring::COLOURS ): array {
 		$given   = [];
@@ -78,6 +81,7 @@ final class Palette {
 	 * @param string[] $given  The colours already given.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function usable( string $colour, array $given ): bool {
 		$lab = self::oklab( $colour );
@@ -102,6 +106,7 @@ final class Palette {
 	 * @param string $two `#rrggbb`.
 	 *
 	 * @return float
+	 * @since 1.0.0
 	 */
 	public static function difference( string $one, string $two ): float {
 		return self::distance( self::oklab( $one ), self::oklab( $two ) );
@@ -120,6 +125,7 @@ final class Palette {
 	 * @param string[] $own     Of those, the series' own colours.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function fallback( array $palette, array $given, array $own ): string {
 		foreach ( $palette as $colour ) {
@@ -149,6 +155,7 @@ final class Palette {
 	 * @param string $colour `#rgb` or `#rrggbb`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function hex( string $colour ): string {
 		$colour = strtolower( trim( $colour ) );
@@ -166,6 +173,7 @@ final class Palette {
 	 * @param string $colour `#rrggbb`.
 	 *
 	 * @return array{0: float, 1: float, 2: float} L, a, b.
+	 * @since 1.0.0
 	 */
 	private static function oklab( string $colour ): array {
 		$linear = [];
@@ -195,6 +203,7 @@ final class Palette {
 	 * @param array{0: float, 1: float, 2: float} $two Another.
 	 *
 	 * @return float
+	 * @since 1.0.0
 	 */
 	private static function distance( array $one, array $two ): float {
 		return sqrt( ( $one[0] - $two[0] ) ** 2 + ( $one[1] - $two[1] ) ** 2 + ( $one[2] - $two[2] ) ** 2 ) * 100;

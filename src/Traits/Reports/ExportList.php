@@ -32,6 +32,8 @@ use SugarCommerce\Reports\Format;
  *
  * The button, the bar, Cancel and the file are the exports library's
  * controls, as on a card; the row hands them its filters and the period.
+ *
+ * @since 1.0.0
  */
 trait ExportList {
 
@@ -41,6 +43,7 @@ trait ExportList {
 	 * @param array<string, array<string, mixed>> $exports The tab's exports.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_exports_list( array $exports ): void {
 		$groups = $this->export_groups( $exports );
@@ -63,6 +66,7 @@ trait ExportList {
 	 * @return array<string, array<string, mixed>> Group id => its settings
 	 *                                             and `exports`. None empty,
 	 *                                             none hidden.
+	 * @since 1.0.0
 	 */
 	protected function export_groups( array $exports ): array {
 		$groups = [];
@@ -112,6 +116,7 @@ trait ExportList {
 	 * @param array<string, mixed> $group    Its settings and exports.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_export_group( string $group_id, array $group ): void {
 		$collapsed = ! empty( $group['collapsed'] );
@@ -147,6 +152,7 @@ trait ExportList {
 	 * @param array<string, mixed> $export    Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_export_row( string $export_id, array $export ): void {
 		$filters = (array) ( $export['filters'] ?? [] );

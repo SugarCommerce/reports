@@ -22,11 +22,15 @@ use WP_REST_Server;
  * WordPress before any of this library's code runs — which is a great deal
  * safer than checking it afterwards and a great deal shorter than checking it
  * by hand in every callback.
+ *
+ * @since 1.0.0
  */
 trait Routes {
 
 	/**
 	 * Register REST API endpoints.
+	 *
+	 * @since 1.0.0
 	 */
 	public static function register(): void {
 		if ( self::$registered ) {
@@ -40,6 +44,8 @@ trait Routes {
 
 	/**
 	 * Register REST routes.
+	 *
+	 * @since 1.0.0
 	 */
 	public static function register_routes(): void {
 		// Get single component data
@@ -69,6 +75,10 @@ trait Routes {
 
 	/**
 	 * Get component endpoint args.
+	 *
+	 * @return array<string, array<string, mixed>> The report, the component
+	 *                                             and the date range.
+	 * @since 1.0.0
 	 */
 	private static function get_component_args(): array {
 		return [
@@ -99,6 +109,10 @@ trait Routes {
 
 	/**
 	 * Get screen options endpoint args.
+	 *
+	 * @return array<string, array<string, mixed>> The report, the tab and the
+	 *                                             components shown.
+	 * @since 1.0.0
 	 */
 	private static function get_screen_options_args(): array {
 		return [
@@ -122,6 +136,10 @@ trait Routes {
 
 	/**
 	 * Get tab endpoint args.
+	 *
+	 * @return array<string, array<string, mixed>> The report, the tab and the
+	 *                                             date range.
+	 * @since 1.0.0
 	 */
 	private static function get_tab_args(): array {
 		return [
@@ -163,6 +181,7 @@ trait Routes {
 	 * @param mixed $filters What the request carried.
 	 *
 	 * @return array<string, string|string[]>
+	 * @since 1.0.0
 	 */
 	public static function sanitize_filters( $filters ): array {
 		if ( ! is_array( $filters ) ) {
@@ -189,6 +208,7 @@ trait Routes {
 	 * @param mixed $value The value.
 	 *
 	 * @return string|string[]
+	 * @since 1.0.0
 	 */
 	public static function sanitize_filter_value( $value ) {
 		if ( is_array( $value ) ) {

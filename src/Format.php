@@ -29,6 +29,8 @@ use SugarCommerce\Text\Numbers;
  * A report is read rather than edited, so a formatting mistake does not throw.
  * It prints a plausible wrong number and nobody notices until somebody
  * reconciles it against something else.
+ *
+ * @since 1.0.0
  */
 final class Format {
 
@@ -45,6 +47,7 @@ final class Format {
 	 * @param string $rising    What a rise means: good, bad or neutral.
 	 *
 	 * @return string|null good, bad or neutral; null for the default reading.
+	 * @since 1.0.0
 	 */
 	public static function tone( string $direction, string $rising ): ?string {
 		if ( ! in_array( $rising, [ 'bad', 'neutral' ], true ) || ! in_array( $direction, [ 'up', 'down' ], true ) ) {
@@ -66,6 +69,7 @@ final class Format {
 	 * @param float $change The change, in per cent.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function change_size( float $change ): string {
 		return number_format_i18n( abs( $change ), 1 ) . '%';
@@ -93,6 +97,7 @@ final class Format {
 	 * @param string $currency Currency code, for the money one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function value( $value, string $format, string $currency = 'USD' ): string {
 		switch ( $format ) {
@@ -156,6 +161,7 @@ final class Format {
 	 * @param string $currency Currency code, for money.
 	 *
 	 * @return string|null The short form, or null to print the exact one.
+	 * @since 1.0.0
 	 */
 	public static function compact( $value, string $format, string $currency = 'USD' ): ?string {
 		if ( ! is_numeric( $value ) || ! in_array( $format, [ 'currency', 'number', 'integer' ], true ) ) {
@@ -196,6 +202,7 @@ final class Format {
 	 * @param float $number The number.
 	 *
 	 * @return string "667k", "12.3k", "1.25M".
+	 * @since 1.0.0
 	 */
 	private static function shortened( float $number ): string {
 		$units = [
@@ -244,6 +251,7 @@ final class Format {
 	 * @param mixed $change The change, as a percentage.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function change( $change ): string {
 		if ( null === $change || '' === $change ) {
@@ -272,6 +280,7 @@ final class Format {
 	 * @param array<string, mixed> $args  `size` (pixels), `class`, `label`.
 	 *
 	 * @return string Safe markup, or ''.
+	 * @since 1.0.0
 	 */
 	public static function icon( mixed $value, array $args = [] ): string {
 		return Icons::render( $value, $args );
@@ -286,6 +295,7 @@ final class Format {
 	 * @param mixed $value The row's `icon`.
 	 *
 	 * @return string Inline SVG at 16px, escaped, or '' for a URL or nothing.
+	 * @since 1.0.0
 	 */
 	public static function row_glyph( mixed $value ): string {
 		return Pictures::glyph( $value );
@@ -297,6 +307,7 @@ final class Format {
 	 * @param string $direction up, down or neutral; anything else is neutral.
 	 *
 	 * @return string Safe markup.
+	 * @since 1.0.0
 	 */
 	public static function change_icon( string $direction ): string {
 		return self::icon( self::CHANGE_ICONS[ $direction ] ?? self::CHANGE_ICONS['neutral'] );
@@ -323,6 +334,7 @@ final class Format {
 	 * @param string $currency Its currency code, for its decimal places.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	public static function minor_units( $value, string $currency = '' ): int {
 		if ( ! is_numeric( $value ) ) {
@@ -353,6 +365,7 @@ final class Format {
 	 * @param mixed $value The amount.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_decimal_amount( $value ): bool {
 		return is_float( $value ) || str_contains( (string) $value, '.' );
@@ -368,6 +381,7 @@ final class Format {
 	 * @param mixed $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function has_fraction( $value ): bool {
 		return is_numeric( $value ) && 0.0 !== fmod( (float) $value, 1.0 );
@@ -387,6 +401,7 @@ final class Format {
 	 * @param float                $total The sum of the rows shown.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function share( array $row, float $value, float $total ): string {
 		$stated = $row['share'] ?? null;
@@ -414,6 +429,7 @@ final class Format {
 	 * @return array{0: mixed, 1: mixed, 2: string|null} The change, as a
 	 *         size, its direction, and what the chip says beside the arrow
 	 *         (null for no chip).
+	 * @since 1.0.0
 	 */
 	public static function tile_change( array $raw, array $component = [] ): array {
 		$change = $raw['change'] ?? null;

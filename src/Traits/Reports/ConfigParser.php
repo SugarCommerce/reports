@@ -16,9 +16,9 @@ use SugarCommerce\Reports\Format;
 use SugarCommerce\Text\Text;
 
 /**
- * Trait ConfigParser
- *
  * Handles parsing and normalizing the configuration array.
+ *
+ * @since 1.0.0
  */
 trait ConfigParser {
 
@@ -26,6 +26,7 @@ trait ConfigParser {
 	 * Parse the configuration array.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function parse_config(): void {
 		$this->parse_tabs();
@@ -48,6 +49,7 @@ trait ConfigParser {
 	 * Parse tabs configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function parse_tabs(): void {
 		if ( empty( $this->config['tabs'] ) ) {
@@ -75,6 +77,7 @@ trait ConfigParser {
 	 * @param array|string $tab Its configuration, or only its label.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function set_tab( string $key, $tab ): void {
 		// Ten for each tab there has been, so the first is at 10, the second
@@ -111,6 +114,7 @@ trait ConfigParser {
 	 * Two at the same position stay in the order they were registered.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function sort_tabs(): void {
 		$positions = $this->tab_positions;
@@ -138,6 +142,7 @@ trait ConfigParser {
 	 * @param array|string $tab Its configuration, or only its label.
 	 *
 	 * @return static
+	 * @since 1.0.0
 	 */
 	public function add_tab( string $key, $tab ): static {
 		// Not built yet: kept until it is, and added on top of what the
@@ -164,6 +169,7 @@ trait ConfigParser {
 	 * @param array  $component Its configuration.
 	 *
 	 * @return static
+	 * @since 1.0.0
 	 */
 	public function add_component( string $key, array $component ): static {
 		// Not built yet: kept until it is, and added on top of what the
@@ -194,6 +200,7 @@ trait ConfigParser {
 	 * @param array  $export Its configuration.
 	 *
 	 * @return static
+	 * @since 1.0.0
 	 */
 	public function add_export( string $key, array $export ): static {
 		// Not built yet: kept until it is, and added on top of what the
@@ -224,6 +231,7 @@ trait ConfigParser {
 	 * Parse components configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function parse_components(): void {
 		if ( empty( $this->config['components'] ) ) {
@@ -254,6 +262,7 @@ trait ConfigParser {
 	 * @param string $first_tab First tab key for default.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	protected function normalize_component( string $key, array $component, string $first_tab ): array {
 		$defaults = [
@@ -282,6 +291,7 @@ trait ConfigParser {
 	 * @param array $component Component configuration.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	protected function apply_component_type_defaults( array $component ): array {
 		switch ( $component['type'] ) {
@@ -348,6 +358,7 @@ trait ConfigParser {
 	 * Parse exports configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function parse_exports(): void {
 		if ( empty( $this->config['exports'] ) ) {
@@ -382,6 +393,7 @@ trait ConfigParser {
 	 * @param string $first_tab First tab key for default.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	protected function normalize_export( string $key, array $export, string $first_tab ): array {
 		$defaults = [
@@ -429,6 +441,7 @@ trait ConfigParser {
 	 * @param string $tab Tab key.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	protected function get_components_for_tab( string $tab ): array {
 		$components = $this->components[ $tab ] ?? [];
@@ -457,6 +470,7 @@ trait ConfigParser {
 	 * @param string $tab Tab key.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	protected function get_exports_for_tab( string $tab ): array {
 		return $this->exports[ $tab ] ?? [];

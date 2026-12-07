@@ -24,6 +24,8 @@ namespace SugarCommerce\Reports;
  *
  * The icon is decoration -- the sentence says what it means -- so it is
  * hidden from a screen reader.
+ *
+ * @since 1.0.0
  */
 final class EmptyState {
 
@@ -49,6 +51,7 @@ final class EmptyState {
 	 * @param string               $fallback  The icon when it names none.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function figure( array $component, string $fallback = self::ICON ): string {
 		$named = (string) ( $component['empty_icon'] ?? '' );
@@ -71,6 +74,7 @@ final class EmptyState {
 	 * @param string               $fallback  The icon when it names none.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function html( string $message, array $component, string $fallback = self::ICON ): string {
 		return self::figure( $component, $fallback ) . '<span class="reports-empty-words">' . esc_html( $message ) . '</span>';
@@ -84,6 +88,7 @@ final class EmptyState {
 	 * @param mixed $raw What the callback answered.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function nothing( mixed $raw ): bool {
 		$raw = (array) $raw;

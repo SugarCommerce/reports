@@ -23,6 +23,8 @@ namespace SugarCommerce\Reports;
  *
  * Every method returns a plain array, and anything in `$extra` is laid over
  * it, so a key Chart.js has that these do not ask for is one argument away.
+ *
+ * @since 1.0.0
  */
 final class Datasets {
 
@@ -50,6 +52,7 @@ final class Datasets {
 	 * @param array<string, mixed> $extra  Anything else Chart.js reads.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function line( string $label, array $data, string $colour = '', array $extra = [] ): array {
 		$dataset = [
@@ -84,6 +87,7 @@ final class Datasets {
 	 * @param array<string, mixed> $extra  Anything else Chart.js reads.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function previous( string $label, array $data, string $colour = '', array $extra = [] ): array {
 		$faint = 1 === preg_match( '/^#[0-9a-f]{6}$/i', $colour )
@@ -118,6 +122,7 @@ final class Datasets {
 	 * @param float  $alpha 0 to 1.
 	 *
 	 * @return string `rgba(56, 88, 233, 0.45)`.
+	 * @since 1.0.0
 	 */
 	private static function rgba( string $hex, float $alpha ): string {
 		return sprintf(
@@ -130,7 +135,7 @@ final class Datasets {
 	}
 
 	/**
-	 * Bars.
+	 * A dataset drawn as bars.
 	 *
 	 * @param string                    $label  What it is.
 	 * @param array<int, mixed>         $data   A value for each bar.
@@ -141,6 +146,7 @@ final class Datasets {
 	 * @param array<string, mixed>      $extra  Anything else Chart.js reads.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function bars( string $label, array $data, string|array $colour = '', array $extra = [] ): array {
 		$dataset = [
@@ -169,6 +175,7 @@ final class Datasets {
 	 * @param string            $tint   Every other bar's.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public static function highlight( array $data, string $colour, string $tint ): array {
 		$values = array_map( 'floatval', array_values( $data ) );
@@ -203,6 +210,7 @@ final class Datasets {
 	 * }
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function over_time( string $label, array $data, array $args = [] ): array {
 		$colour = (string) ( $args['colour'] ?? $args['color'] ?? '' );
@@ -232,6 +240,7 @@ final class Datasets {
 	 * @param int|null          $now    What "now" is. Defaults to time().
 	 *
 	 * @return array<int, mixed>
+	 * @since 1.0.0
 	 */
 	public static function so_far( array $data, array $starts, ?int $now = null ): array {
 		$data   = array_values( $data );

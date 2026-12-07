@@ -44,6 +44,8 @@ namespace SugarCommerce\Reports;
  * served as it was, for a day, from before:
  *
  *     $cache = new Cache( 'myplugin_stats', '', Cache::LIVE, MYPLUGIN_VERSION );
+ *
+ * @since 1.0.0
  */
 final class Cache {
 
@@ -87,6 +89,7 @@ final class Cache {
 	 * @param string $version The plugin's version, kept under with the rest:
 	 *                        an update finds nothing kept before it. None
 	 *                        when not said.
+	 * @since 1.0.0
 	 */
 	public function __construct( private readonly string $prefix, string $filter = '', int $live = self::LIVE, private readonly string $version = '' ) {
 		$this->filter = '' !== $filter ? $filter : $prefix . '_cache_seconds';
@@ -108,6 +111,7 @@ final class Cache {
 	 * @param callable(): mixed    $work  Works it out.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function remember( string $what, array $range, array $args, callable $work ): mixed {
 		$start   = $this->moment( $range['start'] ?? '' );
@@ -150,6 +154,7 @@ final class Cache {
 	 * @param mixed $date `Y-m-d H:i:s`, in UTC.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private function moment( mixed $date ): int {
 		return (int) strtotime( (string) $date . ' UTC' );

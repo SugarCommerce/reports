@@ -27,6 +27,8 @@ use SugarCommerce\Reports\PreviousPeriod;
  * What a report cannot say through a key of its own it says through
  * `options`, which is laid over everything built here — so a chart never has
  * to be drawn by the consumer to get one setting the keys do not cover.
+ *
+ * @since 1.0.0
  */
 trait ChartRenderer {
 
@@ -44,6 +46,7 @@ trait ChartRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_chart( string $component_id, array $component ): void {
         $data = [];
@@ -153,6 +156,7 @@ trait ChartRenderer {
      * @param array $datasets  Its datasets.
      *
      * @return string
+     * @since 1.0.0
      */
     protected function resolve_chart_type( array $component, array $labels, array $datasets ): string {
         $first = $datasets[0] ?? [];
@@ -180,6 +184,7 @@ trait ChartRenderer {
      * @param array $component Component configuration.
      *
      * @return array<string, float> `gap`, `radius` and `min`, those given.
+     * @since 1.0.0
      */
     public static function stack_look( array $component ): array {
         $look = [];
@@ -205,6 +210,7 @@ trait ChartRenderer {
      * @param string $key       `headline` or `caption`.
      *
      * @return mixed The headline array, the caption string, or null.
+     * @since 1.0.0
      */
     protected function chart_words( array $component, string $key ): mixed {
         $words = $component[ $key ] ?? null;
@@ -237,6 +243,7 @@ trait ChartRenderer {
      * }
      *
      * @return string Markup, escaped.
+     * @since 1.0.0
      */
     protected function headline_markup( array $headline ): string {
         $value  = '<div class="reports-tile-value">' . esc_html( (string) ( $headline['value'] ?? '' ) ) . '</div>';
@@ -278,6 +285,7 @@ trait ChartRenderer {
      * @param array  $datasets   The datasets, for the legend's default.
      *
      * @return array
+     * @since 1.0.0
      */
     protected function get_chart_options( array $component, string $chart_type, array $datasets = [] ): array {
         $legend = [ 'position' => $component['legend_position'] ?? 'top' ];
@@ -392,6 +400,7 @@ trait ChartRenderer {
      * @param array  $component Where `currency` is read from.
      *
      * @return array
+     * @since 1.0.0
      */
     protected static function value_ticks( string $format, array $component ): array {
         $ticks = [
@@ -440,6 +449,7 @@ trait ChartRenderer {
      * @param array $override The component's `options`.
      *
      * @return array
+     * @since 1.0.0
      */
     public static function merge_chart_options( array $built, array $override ): array {
         foreach ( $override as $key => $value ) {

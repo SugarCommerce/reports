@@ -22,6 +22,8 @@ use SugarCommerce\Reports\Trend;
  * A number, what it is, and whether it went up. The comparison is the part
  * worth getting right: an arrow with no period attached to it says a number
  * changed without saying since when, which is not information.
+ *
+ * @since 1.0.0
  */
 trait TileRenderer {
 
@@ -31,6 +33,7 @@ trait TileRenderer {
      * @param array $tiles Tile components.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_tiles_grid( array $tiles ): void {
         echo '<div class="reports-tiles-grid">';
@@ -49,6 +52,7 @@ trait TileRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_tile( string $component_id, array $component ): void {
         $data = [];
@@ -167,6 +171,7 @@ trait TileRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_tiles_group( string $component_id, array $component ): void {
         $tiles   = $component['tiles'] ?? [];

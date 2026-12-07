@@ -34,11 +34,20 @@ use WP_REST_Response;
  * A consumer's callback is run inside a try/catch here. It is somebody else's
  * code reached from an endpoint, and an exception from it should be one
  * failed component rather than a dead page.
+ *
+ * @since 1.0.0
  */
 trait ComponentData {
 
 	/**
-	 * Get component data.
+	 * Get component data: one component's figures, for the date range
+	 * asked.
+	 *
+	 * @param WP_REST_Request $request The request: the report, the
+	 *                                 component and the date range.
+	 *
+	 * @return WP_REST_Response|WP_Error The data, or why there is none.
+	 * @since 1.0.0
 	 */
 	public static function get_component_data( WP_REST_Request $request ) {
 		$report_id    = $request->get_param( 'report_id' );
@@ -87,6 +96,13 @@ trait ComponentData {
 	 * Get all components data for refresh.
 	 *
 	 * Returns data in a format optimized for JS refresh.
+	 *
+	 * @param WP_REST_Request $request The request: the report, the tab and
+	 *                                 the date range.
+	 *
+	 * @return WP_REST_Response|WP_Error Every component's data, or why
+	 *                                   there is none.
+	 * @since 1.0.0
 	 */
 	public static function get_all_components_data( WP_REST_Request $request ) {
 		$report_id = $request->get_param( 'report_id' );
@@ -252,6 +268,7 @@ trait ComponentData {
 	 * @param string $currency Currency code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function format_value_for_api( $value, string $format, string $currency = 'USD' ): string {
 		return Format::value( $value, $format, $currency );
@@ -269,6 +286,7 @@ trait ComponentData {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function progress_payload( array $raw, array $component ): array {
 		// Kept as given for the formatter, cast only for the arithmetic --
@@ -313,6 +331,7 @@ trait ComponentData {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function breakdown_payload( array $raw, array $component ): array {
 		$rows     = (array) ( $raw['rows'] ?? $raw ?? [] );
@@ -357,6 +376,7 @@ trait ComponentData {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return array<int, array<string, string>>
+	 * @since 1.0.0
 	 */
 	private static function stat_rows( array $rows, array $component ): array {
 		$currency = (string) ( $component['currency'] ?? 'USD' );
@@ -389,6 +409,7 @@ trait ComponentData {
 	 * @param array<int, mixed> $rows Rows as the callback returned them.
 	 *
 	 * @return array<int, array<string, scalar>>
+	 * @since 1.0.0
 	 */
 	private static function scalar_rows( array $rows ): array {
 		$scalar = [];
@@ -419,6 +440,7 @@ trait ComponentData {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return array<int, array<string, string>>
+	 * @since 1.0.0
 	 */
 	private static function format_rows( array $rows, array $component ): array {
 		$currency = (string) ( $component['currency'] ?? 'USD' );

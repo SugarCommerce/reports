@@ -27,6 +27,8 @@ namespace SugarCommerce\Reports\Traits\Reports;
  *
  * Drawn with the page and not refreshed in place: the card is the counting
  * and its words together, and the words are written in PHP.
+ *
+ * @since 1.0.0
  */
 trait FunnelRenderer {
 
@@ -43,6 +45,7 @@ trait FunnelRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_funnel( string $component_id, array $component ): void {
         $data = [];
@@ -115,6 +118,7 @@ trait FunnelRenderer {
      *                         for a step that names none.
      *
      * @return array<int, array{label: string, count: int, width: float, note: string}>
+     * @since 1.0.0
      */
     protected static function funnel_steps( array $steps, array $component ): array {
         $steps = array_values( array_filter( $steps, 'is_array' ) );
@@ -153,6 +157,7 @@ trait FunnelRenderer {
      * @param float $share The share, from 0 to 1.
      *
      * @return string
+     * @since 1.0.0
      */
     protected static function whole_percent( float $share ): string {
         return number_format_i18n( round( $share * 100 ) ) . '%';
@@ -168,6 +173,7 @@ trait FunnelRenderer {
      * @param string $colour What the component gave.
      *
      * @return string
+     * @since 1.0.0
      */
     protected static function css_colour( string $colour ): string {
         $colour = trim( $colour );

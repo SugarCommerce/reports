@@ -22,6 +22,8 @@ namespace SugarCommerce\Reports;
  * or more are shortened. The exact figure stays on the tile, as its
  * tooltip (`title`) and as the words a screen reader reads; the short one
  * is hidden from it.
+ *
+ * @since 1.0.0
  */
 final class TileData {
 
@@ -37,6 +39,7 @@ final class TileData {
 	 * @param bool                 $report    The report's `compact_tiles`.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function compacts( array $component, bool $report ): bool {
 		return (bool) ( $component['compact'] ?? $report );
@@ -51,6 +54,7 @@ final class TileData {
 	 *
 	 * @return array{0: string, 1: string|null} The exact figure, and the
 	 *                                          short one or null.
+	 * @since 1.0.0
 	 */
 	public static function figures( mixed $value, array $component, bool $compact ): array {
 		$format   = (string) ( $component['value_format'] ?? 'number' );
@@ -69,6 +73,7 @@ final class TileData {
 	 *
 	 * @return string Escaped markup: the figure, or the short figure for
 	 *                the eye and the exact one for a screen reader.
+	 * @since 1.0.0
 	 */
 	public static function value_html( mixed $value, array $component, bool $compact ): string {
 		[ $exact, $short ] = self::figures( $value, $component, $compact );
@@ -88,6 +93,7 @@ final class TileData {
 	 * @param bool                 $compact   Whether to shorten it.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public static function payload( mixed $raw, array $component, bool $compact ): array {
 		$raw   = (array) $raw;
@@ -137,6 +143,7 @@ final class TileData {
 	 *                     `neutral`), or anything else for none.
 	 *
 	 * @return array{label: string, tone: string}|null Null for no state.
+	 * @since 1.0.0
 	 */
 	public static function state( mixed $state ): ?array {
 		if ( ! is_array( $state ) ) {
@@ -163,6 +170,7 @@ final class TileData {
 	 *
 	 * @return string Escaped markup; an empty pill, hidden, for none, so a
 	 *                refresh has somewhere to write one.
+	 * @since 1.0.0
 	 */
 	public static function state_html( mixed $state ): string {
 		$state = self::state( $state );

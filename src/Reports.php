@@ -26,9 +26,9 @@ use SugarCommerce\Reports\Traits\Reports\TabManager;
 use SugarCommerce\Reports\Utils\Runtime;
 
 /**
- * Class Reports
- *
  * Main class for registering WordPress report pages.
+ *
+ * @since 1.0.0
  */
 class Reports {
 
@@ -177,10 +177,12 @@ class Reports {
     ];
 
     /**
-     * Constructor.
+     * A reports page under an identifier, its configuration over the
+     * defaults.
      *
      * @param string $id     Unique identifier for this reports page.
      * @param array  $config Configuration array.
+     * @since 1.0.0
      */
     public function __construct( string $id, array $config ) {
         $this->id = sanitize_key( $id );
@@ -242,6 +244,7 @@ class Reports {
      *
      * @return mixed The property, by reference, so `$this->tabs[ $key ] = …`
      *               writes to it.
+     * @since 1.0.0
      */
     public function &__get( string $name ): mixed {
         if ( ! in_array( $name, [ 'config', 'tabs', 'components', 'exports' ], true ) ) {
@@ -259,6 +262,7 @@ class Reports {
      * Run the `build` callback, if it has not run.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function build_now(): void {
         if ( null === $this->build ) {
@@ -288,6 +292,7 @@ class Reports {
      * has asked for its tabs, components or settings.
      *
      * @return bool
+     * @since 1.0.0
      */
     public function is_built(): bool {
         return null === $this->build;
@@ -299,6 +304,7 @@ class Reports {
      * @param array $config What was registered, with whatever `build` returned.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function resolve( array $config ): void {
         /**
@@ -334,6 +340,7 @@ class Reports {
      * @param string $key Setting.
      *
      * @return mixed
+     * @since 1.0.0
      */
     protected function menu_setting( string $key ): mixed {
         if ( null === $this->build ) {
@@ -354,6 +361,7 @@ class Reports {
      * @param array  $config Configuration array.
      *
      * @return Reports
+     * @since 1.0.0
      */
     public static function register( string $id, array $config ): Reports {
         return new self( $id, $config );
@@ -365,6 +373,7 @@ class Reports {
      * @param string $id Reports ID.
      *
      * @return Reports|null
+     * @since 1.0.0
      */
     public static function get( string $id ): ?Reports {
         return Registry::instance()->get( sanitize_key( $id ) );
@@ -374,6 +383,7 @@ class Reports {
      * Initialize WordPress hooks.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function init_hooks(): void {
         add_action( 'admin_menu', [ $this, 'register_menu' ] );
@@ -395,6 +405,7 @@ class Reports {
      * @param string $tab Tab key.
      *
      * @return array
+     * @since 1.0.0
      */
     public function get_current_filters( string $tab ): array {
         $tab_filters = $this->filters_for( $tab );
@@ -421,6 +432,7 @@ class Reports {
      * Get the reports ID.
      *
      * @return string
+     * @since 1.0.0
      */
     public function get_id(): string {
         return $this->id;
@@ -433,6 +445,7 @@ class Reports {
      * @param mixed  $fallback Value returned when the key is absent.
      *
      * @return mixed
+     * @since 1.0.0
      */
     public function get_config( string $key, $fallback = null ) {
         return $this->config[ $key ] ?? $fallback;
@@ -442,6 +455,7 @@ class Reports {
      * Get all tabs.
      *
      * @return array
+     * @since 1.0.0
      */
     public function get_tabs(): array {
         return $this->tabs;
@@ -451,6 +465,7 @@ class Reports {
      * Get all components.
      *
      * @return array
+     * @since 1.0.0
      */
     public function get_components(): array {
         return $this->components;
@@ -460,6 +475,7 @@ class Reports {
      * Get all exports.
      *
      * @return array
+     * @since 1.0.0
      */
     public function get_exports(): array {
         return $this->exports;
@@ -469,6 +485,7 @@ class Reports {
      * Get the hook suffix.
      *
      * @return string
+     * @since 1.0.0
      */
     public function get_hook_suffix(): string {
         return $this->hook_suffix;

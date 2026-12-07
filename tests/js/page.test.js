@@ -19,7 +19,19 @@ import {
 beforeEach( layout );
 afterEach( cleanup );
 
+/**
+ * The first element on the page a selector matches.
+ *
+ * @param {string} selector The selector.
+ * @return {Element|null} The element.
+ */
 const $ = ( selector ) => document.querySelector( selector );
+/**
+ * Whether an element takes up any room.
+ *
+ * @param {string} selector The element.
+ * @return {boolean} True when it is drawn.
+ */
 const shown = ( selector ) => $( selector ).offsetWidth > 0;
 
 describe( 'notices', () => {

@@ -36,6 +36,8 @@ use SugarCommerce\Text\Numbers;
  * the page. Everything else -- the shading, the tooltips, the figures and a
  * table of the countries for a screen reader -- is worked out here, for
  * the page and the refresh alike.
+ *
+ * @since 1.0.0
  */
 final class Map {
 
@@ -64,6 +66,7 @@ final class Map {
 	 * Where the script fetches the map from.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function src(): string {
 		return (string) Assets::url( __FILE__, self::ASSET );
@@ -76,6 +79,7 @@ final class Map {
 	 *
 	 * @return array<string, array{label: string, value: float, raw: mixed, note: string}>
 	 *         By code, biggest first.
+	 * @since 1.0.0
 	 */
 	public static function countries( array $data ): array {
 		$countries = [];
@@ -118,6 +122,7 @@ final class Map {
 	 * @param array<string, array<string, mixed>> $countries As countries().
 	 *
 	 * @return array<string, int> Code to a step, 1 (palest) to STEPS.
+	 * @since 1.0.0
 	 */
 	public static function steps( array $countries ): array {
 		$steps = [];
@@ -151,6 +156,7 @@ final class Map {
 	 * @param array<string, mixed>                $component The component.
 	 *
 	 * @return string Plain text; empty with no countries.
+	 * @since 1.0.0
 	 */
 	public static function figures( array $countries, array $data, array $component ): string {
 		$count = count( $countries );
@@ -193,6 +199,7 @@ final class Map {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function body( array $data, array $component ): string {
 		$countries = self::countries( $data );

@@ -23,6 +23,8 @@ use WP_REST_Request;
  * orders and a report about site health are not the same secret. Checked on
  * the endpoint rather than where the buttons are drawn: a page that hides a
  * control has hidden a control, not closed a route.
+ *
+ * @since 1.0.0
  */
 trait Permissions {
 
@@ -37,6 +39,7 @@ trait Permissions {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function check_permissions( WP_REST_Request $request ) {
 		$report_id = $request->get_param( 'report_id' );

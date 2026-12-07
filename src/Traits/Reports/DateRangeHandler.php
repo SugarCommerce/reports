@@ -18,10 +18,10 @@ use SugarCommerce\Dates\Site;
 use SugarCommerce\Reports\Format;
 
 /**
- * Trait DateRangeHandler
- *
  * Handles date range selection and calculation.
  * Uses sugarcommerce/dates for UTC and local timezone handling.
+ *
+ * @since 1.0.0
  */
 trait DateRangeHandler {
 
@@ -31,6 +31,7 @@ trait DateRangeHandler {
      * Returns dates in UTC for database queries.
      *
      * @return array
+     * @since 1.0.0
      */
     protected function get_current_date_range(): array {
         $preset     = isset( $_GET['date_preset'] ) ? sanitize_key( wp_unslash( $_GET['date_preset'] ) ) : '';
@@ -75,6 +76,7 @@ trait DateRangeHandler {
      * @param array  $config The report's configuration.
      *
      * @return Range
+     * @since 1.0.0
      */
     public static function resolve_range( string $preset, string $from = '', string $to = '', array $config = [] ): Range {
         $zone = $config['timezone'] ?? 'utc';
@@ -108,6 +110,7 @@ trait DateRangeHandler {
      * @param string $preset Which preset produced it.
      *
      * @return array
+     * @since 1.0.0
      */
     protected static function range_to_array( Range $range, string $preset = 'custom' ): array {
         return [
@@ -128,6 +131,7 @@ trait DateRangeHandler {
      * @param string $preset Preset name.
      *
      * @return array Contains UTC start/end for queries and local dates for display.
+     * @since 1.0.0
      */
     public function calculate_date_range( string $preset ): array {
         return self::range_to_array( self::resolve_range( $preset, '', '', $this->config ), $preset );
@@ -139,6 +143,7 @@ trait DateRangeHandler {
      * @param array $date_range Current date range.
      *
      * @return array
+     * @since 1.0.0
      */
     public function get_previous_period( array $date_range ): array {
         $previous = Range::between( $date_range['start'], $date_range['end'] )->previous();
@@ -152,6 +157,7 @@ trait DateRangeHandler {
      * Uses the presets of sugarcommerce/dates and adds 'custom' option.
      *
      * @return array
+     * @since 1.0.0
      */
     protected function get_date_range_options(): array {
         // Check if custom presets defined in config
@@ -181,6 +187,7 @@ trait DateRangeHandler {
      * Render the date picker dropdown.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_date_picker(): void {
         $presets       = $this->get_date_range_options();
@@ -263,6 +270,7 @@ trait DateRangeHandler {
      * @param string $format   Date format (defaults to WordPress setting).
      *
      * @return string
+     * @since 1.0.0
      */
     public function format_date( string $utc_date, string $format = '' ): string {
         return Site::format( $utc_date, $format );
@@ -274,6 +282,7 @@ trait DateRangeHandler {
      * @param array $date_range Date range array with UTC dates.
      *
      * @return int
+     * @since 1.0.0
      */
     public function get_days_in_range( array $date_range ): int {
         return Range::between( $date_range['start'], $date_range['end'] )->days();
@@ -283,6 +292,7 @@ trait DateRangeHandler {
      * Get a human-readable label for the current period.
      *
      * @return string
+     * @since 1.0.0
      */
     protected function get_period_label(): string {
         $preset  = $this->date_range['preset'] ?? 'this_month';
@@ -311,6 +321,7 @@ trait DateRangeHandler {
      * @param string $end UTC end, exclusive.
      *
      * @return string UTC, a second earlier; empty for an unreadable end.
+     * @since 1.0.0
      */
     protected static function last_moment( string $end ): string {
         $unix = strtotime( $end . ' UTC' );
@@ -329,6 +340,7 @@ trait DateRangeHandler {
      *                      shows as the day before.
      *
      * @return string
+     * @since 1.0.0
      */
     protected static function picker_day( string $value, bool $end = false ): string {
         if ( '' === $value ) {
@@ -345,6 +357,7 @@ trait DateRangeHandler {
      * @param string $end   UTC end.
      *
      * @return string
+     * @since 1.0.0
      */
     protected static function format_range( string $start, string $end ): string {
         $from = Site::format( $start, 'j M Y' );

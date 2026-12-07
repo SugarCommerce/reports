@@ -20,10 +20,10 @@ use SugarCommerce\Reports\RestApi;
 use SugarCommerce\Reports\Utils\Runtime;
 
 /**
- * Trait AssetManager
- *
  * Enqueues the report's stylesheet and its script, from wherever the package
  * was installed.
+ *
+ * @since 1.0.0
  */
 trait AssetManager {
 
@@ -33,6 +33,7 @@ trait AssetManager {
 	 * @param string $hook_suffix The current admin page hook suffix.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function maybe_enqueue_assets( string $hook_suffix ): void {
 		if ( $hook_suffix !== $this->hook_suffix ) {
@@ -46,6 +47,7 @@ trait AssetManager {
 	 * Enqueue all required assets.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function enqueue_assets(): void {
 		$this->enqueue_core_assets();
@@ -56,6 +58,7 @@ trait AssetManager {
 	 * Enqueue the stylesheet and the scripts.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function enqueue_core_assets(): void {
 		// The kit's, because the header is the kit's. Without it the markup
@@ -86,6 +89,7 @@ trait AssetManager {
 	 * Localize scripts with necessary data.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function localize_scripts(): void {
 		$config = [

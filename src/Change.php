@@ -29,6 +29,8 @@ namespace SugarCommerce\Reports;
  *
  * Money and shares have no floor unless the component gives one: £3 is a
  * figure, not a count of three things.
+ *
+ * @since 1.0.0
  */
 final class Change {
 
@@ -62,6 +64,7 @@ final class Change {
 	 *         says beside the arrow -- `40.3%`, `999%+` or `from 3` -- and
 	 *         whether that is where it came from. Null when there is nothing
 	 *         to say: either figure is not a number, or the one before is 0.
+	 * @since 1.0.0
 	 */
 	public static function between( mixed $value, mixed $previous, array $component = [] ): ?array {
 		if ( ! is_numeric( $value ) || ! is_numeric( $previous ) || 0.0 === (float) $previous ) {
@@ -90,6 +93,7 @@ final class Change {
 	 * @param float $size The change, in per cent.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function label( float $size ): string {
 		if ( abs( $size ) > self::CAP ) {
@@ -109,6 +113,7 @@ final class Change {
 	 * @param array<string, mixed> $component As for self::between().
 	 *
 	 * @return string '' when there is nothing to say.
+	 * @since 1.0.0
 	 */
 	public static function sentence( mixed $value, mixed $previous, array $component = [] ): string {
 		$change = self::between( $value, $previous, $component );
@@ -159,6 +164,7 @@ final class Change {
 	 *                                        `value_format` for the default.
 	 *
 	 * @return float 0 for none.
+	 * @since 1.0.0
 	 */
 	public static function floor( array $component ): float {
 		if ( isset( $component['change_floor'] ) && is_numeric( $component['change_floor'] ) ) {
@@ -175,6 +181,7 @@ final class Change {
 	 * @param array<string, mixed> $component Its `value_format` and `currency`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function from( mixed $previous, array $component ): string {
 		/* translators: %s: the figure the period before, "3" */
@@ -188,6 +195,7 @@ final class Change {
 	 * @param array<string, mixed> $component Its `value_format` and `currency`.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function figure( mixed $previous, array $component ): string {
 		return Format::value( $previous, (string) ( $component['value_format'] ?? 'number' ), (string) ( $component['currency'] ?? 'USD' ) );

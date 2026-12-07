@@ -33,11 +33,27 @@ const t = translator( STRINGS );
 beforeEach( layout );
 afterEach( cleanup );
 
+/**
+ * Whether each of the table's rows is shown.
+ *
+ * @return {boolean[]} One for each row, in order.
+ */
 const shownRows = () =>
 	[ ...document.querySelectorAll( '.reports-table tbody tr' ) ].map(
 		( row ) => row.style.display !== 'none'
 	);
+/**
+ * What the table says about the rows it shows.
+ *
+ * @return {string} Its text.
+ */
 const info = () => document.querySelector( '.reports-table-info' ).textContent;
+/**
+ * The paging buttons, each as its label, with `!` when disabled and `*`
+ * when it is the current page.
+ *
+ * @return {string[]} One for each button.
+ */
 const buttons = () =>
 	[ ...document.querySelectorAll( '.reports-table-pages > *' ) ].map(
 		( el ) =>
@@ -45,6 +61,12 @@ const buttons = () =>
 			( el.disabled ? '!' : '' ) +
 			( el.classList.contains( 'button-primary' ) ? '*' : '' )
 	);
+/**
+ * Press the paging button with a label.
+ *
+ * @param {string} label The button's label.
+ * @return {boolean} False when the click was cancelled.
+ */
 const press = ( label ) =>
 	click(
 		[ ...document.querySelectorAll( '.reports-table-pages button' ) ].find(

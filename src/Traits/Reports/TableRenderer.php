@@ -23,6 +23,8 @@ use SugarCommerce\Text\Text;
  * refunds — with no paging, no bulk actions and no screen options. Sharing
  * WP_List_Table for that would mean inheriting the whole apparatus to use
  * none of it.
+ *
+ * @since 1.0.0
  */
 trait TableRenderer {
 
@@ -33,6 +35,7 @@ trait TableRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_table( string $component_id, array $component ): void {
         $data = [];
@@ -187,6 +190,7 @@ trait TableRenderer {
      * @param array $row     Row data.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_row_actions( array $actions, array $row ): void {
         $action_links = [];

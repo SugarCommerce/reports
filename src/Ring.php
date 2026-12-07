@@ -32,6 +32,8 @@ namespace SugarCommerce\Reports;
  *
  * Drawn here as SVG, for the page and a refresh alike; the script only
  * shows tooltips and lights a part and its legend row together.
+ *
+ * @since 1.0.0
  */
 final class Ring {
 
@@ -62,6 +64,7 @@ final class Ring {
 	 *
 	 * @return array<int, array<string, mixed>> Rows, each with `number`,
 	 *                                          its value as a float.
+	 * @since 1.0.0
 	 */
 	public static function parts( array $data, array $component ): array {
 		$parts = [];
@@ -99,6 +102,7 @@ final class Ring {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function body( array $data, array $component ): string {
 		$parts = self::parts( $data, $component );
@@ -176,6 +180,7 @@ final class Ring {
 	 * @param float $number The number.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function number( float $number ): string {
 		$text = rtrim( rtrim( sprintf( '%.3F', $number ), '0' ), '.' );

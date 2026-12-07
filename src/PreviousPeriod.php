@@ -32,6 +32,8 @@ use Throwable;
  * it is the period before (`previous_of`: this period's `start` and `end`),
  * so one that can cut it at this period's bounds moved back does. A period
  * that has nothing before it to compare -- all time -- gets no line.
+ *
+ * @since 1.0.0
  */
 final class PreviousPeriod {
 
@@ -55,6 +57,7 @@ final class PreviousPeriod {
 	 * @param array<string, mixed> $range     The range it was drawn for.
 	 *
 	 * @return array<string, mixed> The data, with one more dataset or as it was.
+	 * @since 1.0.0
 	 */
 	public static function add( array $data, array $component, array $range ): array {
 		$option   = $component['previous_period'] ?? false;
@@ -118,6 +121,7 @@ final class PreviousPeriod {
 	 * @return array<string, mixed>|null The same range -- its filters and all
 	 *                                   -- moved back; null for all time, or
 	 *                                   for a range that is not one.
+	 * @since 1.0.0
 	 */
 	public static function range( array $range ): ?array {
 		$start = (string) ( $range['start'] ?? '' );
@@ -159,6 +163,7 @@ final class PreviousPeriod {
 	 * @param int               $count  How many buckets the chart has.
 	 *
 	 * @return array<int, mixed> Cut short, or filled out with gaps.
+	 * @since 1.0.0
 	 */
 	private static function fit( array $values, int $count ): array {
 		$values = array_slice( $values, 0, $count );

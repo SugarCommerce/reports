@@ -32,6 +32,8 @@ namespace SugarCommerce\Reports;
  * name, figure and share are in the legend under the bar, so colour never
  * carries a part alone; the bar is one image to a screen reader, named by
  * the same words.
+ *
+ * @since 1.0.0
  */
 final class Share {
 
@@ -42,6 +44,7 @@ final class Share {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function body( array $data, array $component ): string {
 		$parts = Ring::parts( $data, $component );
@@ -105,6 +108,7 @@ final class Share {
 	 * @param float $number The number.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function number( float $number ): string {
 		$text = rtrim( rtrim( sprintf( '%.3F', $number ), '0' ), '.' );

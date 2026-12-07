@@ -21,6 +21,8 @@ namespace SugarCommerce\Reports;
  * a refresh sends the same markup for the script to put in its place, so
  * there is one drawing and the script holds no idea of its own of what a
  * map or a ring looks like: it shows tooltips, and fetches the map.
+ *
+ * @since 1.0.0
  */
 final class Drawn {
 
@@ -40,6 +42,7 @@ final class Drawn {
 	 * @param string $type The component's `type`.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is( string $type ): bool {
 		return isset( self::TYPES[ $type ] );
@@ -53,6 +56,7 @@ final class Drawn {
 	 * @param array<string, mixed> $component Its configuration.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function body( string $type, mixed $data, array $component ): string {
 		$class = self::TYPES[ $type ] ?? null;
@@ -68,6 +72,7 @@ final class Drawn {
 	 * @param array<string, mixed> $component Its configuration.
 	 *
 	 * @return array{type: string, html: string}
+	 * @since 1.0.0
 	 */
 	public static function payload( string $type, mixed $data, array $component ): array {
 		return [

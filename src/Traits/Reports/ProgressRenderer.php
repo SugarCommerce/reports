@@ -34,6 +34,8 @@ use SugarCommerce\Reports\Pictures;
  * both are legible to a screen reader without any extra work: a progress bar
  * carries its own ARIA role and values, and a breakdown is a list of labels
  * and numbers that happens to have bars drawn behind it.
+ *
+ * @since 1.0.0
  */
 trait ProgressRenderer {
 
@@ -49,6 +51,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function component_data( array $component ): array {
 		$callback = $component['data_callback'] ?? null;
@@ -76,6 +79,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $data What the callback returned.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function warn_about_the_rows_key( array $data ): void {
 		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! function_exists( '_doing_it_wrong' ) ) {
@@ -112,6 +116,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component    Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_progress( string $component_id, array $component ): void {
 		$width  = $this->get_width_class( (string) ( $component['width'] ?? 'full' ) );
@@ -148,6 +153,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_progress_bar( array $data, array $component ): void {
 		// Kept as given for the formatter, cast only for the arithmetic.
@@ -197,6 +203,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component    Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_breakdown( string $component_id, array $component ): void {
 		$width = $this->get_width_class( (string) ( $component['width'] ?? 'full' ) );
@@ -250,6 +257,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_breakdown_rows( array $rows, array $component ): void {
 		$rows = [] === $rows ? (array) ( $component['rows'] ?? [] ) : $rows;
@@ -318,6 +326,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component    Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_stat_list( string $component_id, array $component ): void {
 		$width = $this->get_width_class( (string) ( $component['width'] ?? 'full' ) );
@@ -363,6 +372,7 @@ trait ProgressRenderer {
 	 * @param array<string, mixed> $component Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_stat_rows( array $rows, array $component ): void {
 		$rows = [] === $rows ? (array) ( $component['rows'] ?? [] ) : $rows;

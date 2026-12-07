@@ -26,6 +26,8 @@ namespace SugarCommerce\Reports;
  * Drawn here, for the page and for a refresh alike, so the geometry is
  * worked out once and the script only shows tooltips. Hidden from a screen
  * reader: the figure and its change beside it already say it.
+ *
+ * @since 1.0.0
  */
 final class Trend {
 
@@ -53,6 +55,7 @@ final class Trend {
 	 *
 	 * @return string Escaped markup; empty when there is nothing to draw:
 	 *                fewer than two points, or every one nought.
+	 * @since 1.0.0
 	 */
 	public static function html( mixed $points, array $component ): string {
 		$points = self::points( $points );
@@ -132,6 +135,7 @@ final class Trend {
 	 * @param mixed $points What the callback returned as `trend`.
 	 *
 	 * @return array<int, array{label: string, value: float, raw: mixed}>
+	 * @since 1.0.0
 	 */
 	private static function points( mixed $points ): array {
 		$found = [];
@@ -160,6 +164,7 @@ final class Trend {
 	 * @param float|int $number The number.
 	 *
 	 * @return string Two places at most, and no trailing noughts.
+	 * @since 1.0.0
 	 */
 	private static function number( float|int $number ): string {
 		$text = rtrim( rtrim( sprintf( '%.2F', $number ), '0' ), '.' );

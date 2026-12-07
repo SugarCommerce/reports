@@ -374,6 +374,7 @@ add_action( 'init', function () {
  * @param array $config     Component configuration.
  *
  * @return array
+ * @since 1.0.0
  */
 function my_get_revenue_data( array $date_range, array $config ): array {
 	// In real implementation, query WooCommerce orders
@@ -387,6 +388,12 @@ function my_get_revenue_data( array $date_range, array $config ): array {
 
 /**
  * Get orders count data for tile.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array The tile's value, the previous period's and the change.
+ * @since 1.0.0
  */
 function my_get_orders_count_data( array $date_range, array $config ): array {
 	return [
@@ -398,6 +405,12 @@ function my_get_orders_count_data( array $date_range, array $config ): array {
 
 /**
  * Get average order value data.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array The tile's value, the previous period's and the change.
+ * @since 1.0.0
  */
 function my_get_aov_data( array $date_range, array $config ): array {
 	return [
@@ -409,6 +422,12 @@ function my_get_aov_data( array $date_range, array $config ): array {
 
 /**
  * Get new customers data.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array The tile's value, the previous period's and the change.
+ * @since 1.0.0
  */
 function my_get_new_customers_data( array $date_range, array $config ): array {
 	return [
@@ -425,6 +444,7 @@ function my_get_new_customers_data( array $date_range, array $config ): array {
  * @param array $config     Component configuration.
  *
  * @return array Chart.js compatible data structure.
+ * @since 1.0.0
  */
 function my_get_revenue_chart_data( array $date_range, array $config ): array {
 	// Generate labels for date range
@@ -453,6 +473,12 @@ function my_get_revenue_chart_data( array $date_range, array $config ): array {
 
 /**
  * Get orders by status chart data.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array Chart.js compatible data structure.
+ * @since 1.0.0
  */
 function my_get_orders_by_status_data( array $date_range, array $config ): array {
 	return [
@@ -473,6 +499,12 @@ function my_get_orders_by_status_data( array $date_range, array $config ): array
 
 /**
  * Get daily orders chart data.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array Chart.js compatible data structure.
+ * @since 1.0.0
  */
 function my_get_daily_orders_data( array $date_range, array $config ): array {
 	return [
@@ -488,6 +520,12 @@ function my_get_daily_orders_data( array $date_range, array $config ): array {
 
 /**
  * Get top products table data.
+ *
+ * @param array $date_range Date range with 'start' and 'end'.
+ * @param array $config     Component configuration.
+ *
+ * @return array The table's rows.
+ * @since 1.0.0
  */
 function my_get_top_products_data( array $date_range, array $config ): array {
 	return [
@@ -520,6 +558,7 @@ function my_get_top_products_data( array $date_range, array $config ): array {
  * @param array $args Contains 'date_range' and 'filters'.
  *
  * @return int Total count of rows to export.
+ * @since 1.0.0
  */
 function my_get_orders_export_count( array $args ): int {
 	$date_range = $args['date_range'];
@@ -537,6 +576,7 @@ function my_get_orders_export_count( array $args ): int {
  * @param array $args Contains 'date_range', 'filters', 'offset', 'limit'.
  *
  * @return array Array of rows for this batch.
+ * @since 1.0.0
  */
 function my_get_orders_export_data( array $args ): array {
 	$date_range = $args['date_range'];
@@ -567,6 +607,12 @@ function my_get_orders_export_data( array $args ): array {
 
 /**
  * Get products export count.
+ *
+ * @param array $args Contains 'date_range' and 'filters', and for the
+ *                    data 'offset' and 'limit'.
+ *
+ * @return int Total count of rows to export.
+ * @since 1.0.0
  */
 function my_get_products_export_count( array $args ): int {
 	return 340; // Example count
@@ -574,6 +620,12 @@ function my_get_products_export_count( array $args ): int {
 
 /**
  * Get products export data (batched).
+ *
+ * @param array $args Contains 'date_range' and 'filters', and for the
+ *                    data 'offset' and 'limit'.
+ *
+ * @return array Array of rows for this batch.
+ * @since 1.0.0
  */
 function my_get_products_export_data( array $args ): array {
 	$offset = $args['offset'] ?? 0;
@@ -597,6 +649,12 @@ function my_get_products_export_data( array $args ): array {
 
 /**
  * Get customers export count.
+ *
+ * @param array $args Contains 'date_range' and 'filters', and for the
+ *                    data 'offset' and 'limit'.
+ *
+ * @return int Total count of rows to export.
+ * @since 1.0.0
  */
 function my_get_customers_export_count( array $args ): int {
 	return 890; // Example count
@@ -604,6 +662,12 @@ function my_get_customers_export_count( array $args ): int {
 
 /**
  * Get customers export data (batched).
+ *
+ * @param array $args Contains 'date_range' and 'filters', and for the
+ *                    data 'offset' and 'limit'.
+ *
+ * @return array Array of rows for this batch.
+ * @since 1.0.0
  */
 function my_get_customers_export_data( array $args ): array {
 	$offset = $args['offset'] ?? 0;

@@ -31,6 +31,8 @@ use SugarCommerce\Text\Numbers;
  * where it falls from the one before -- with its figure at the end, signed,
  * and a step's share of the start beside it. Markup and CSS: the figures
  * are all there to read without a pointer, so there is nothing to hover.
+ *
+ * @since 1.0.0
  */
 final class Waterfall {
 
@@ -48,6 +50,7 @@ final class Waterfall {
 	 * @return array<int, array<string, mixed>> Each row with `kind`, `from`
 	 *                                          and `to` (running figures)
 	 *                                          and `amount`, its size.
+	 * @since 1.0.0
 	 */
 	public static function steps( array $data ): array {
 		$steps   = [];
@@ -99,6 +102,7 @@ final class Waterfall {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return string Escaped markup.
+	 * @since 1.0.0
 	 */
 	public static function body( array $data, array $component ): string {
 		$steps = self::steps( $data );
@@ -167,6 +171,7 @@ final class Waterfall {
 	 * @param float $start  The start.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function share( float $amount, float $start ): string {
 		$percent = $amount / $start * 100;

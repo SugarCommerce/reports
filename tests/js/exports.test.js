@@ -24,6 +24,12 @@ afterEach( () => {
 	vi.useRealTimers();
 } );
 
+/**
+ * The first element on the page a selector matches.
+ *
+ * @param {string} selector The selector.
+ * @return {Element|null} The element.
+ */
 const $ = ( selector ) => document.querySelector( selector );
 
 describe( "a card's filters", () => {

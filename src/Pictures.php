@@ -33,6 +33,8 @@ use SugarCommerce\Fields\Icons\Icons;
  * same size -- so every row has one and the names line up. And a thing
  * whose picture is a sign -- a discount's "%" or "£" -- gives
  * `[ 'sign' => '%' ]`: the sign on the same grey tile.
+ *
+ * @since 1.0.0
  */
 final class Pictures {
 
@@ -57,6 +59,7 @@ final class Pictures {
 	 * @param array<string, mixed> $component The component's configuration.
 	 *
 	 * @return int Pixels each way.
+	 * @since 1.0.0
 	 */
 	public static function size( array $component ): int {
 		$size = (int) ( $component['icon_size'] ?? 0 );
@@ -71,6 +74,7 @@ final class Pictures {
 	 * @param int                  $size Pixels each way.
 	 *
 	 * @return string Escaped markup, or nothing for a row without one.
+	 * @since 1.0.0
 	 */
 	public static function row( array $row, int $size = self::SIZE ): string {
 		$sign = self::sign_value( $row['thumbnail'] ?? null );
@@ -107,6 +111,7 @@ final class Pictures {
 	 * @param int   $size  Pixels each way.
 	 *
 	 * @return string Escaped markup, or nothing.
+	 * @since 1.0.0
 	 */
 	public static function thumbnail( mixed $value, int $size ): string {
 		$sign = self::sign_value( $value );
@@ -150,6 +155,7 @@ final class Pictures {
 	 * @param int                  $size Pixels each way.
 	 *
 	 * @return array{icon: string, icon_html: string, thumbnail: string, icon_size: int}
+	 * @since 1.0.0
 	 */
 	public static function payload( array $row, int $size ): array {
 		$sign  = self::sign_value( $row['thumbnail'] ?? null );
@@ -187,6 +193,7 @@ final class Pictures {
 	 * @param array<string, mixed>  $component The table's configuration.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function cells( array $cells, array $row, array $component ): array {
 		foreach ( (array) ( $component['columns'] ?? [] ) as $key => $column ) {
@@ -207,6 +214,7 @@ final class Pictures {
 	 *
 	 * @return string The cell, unchanged for a column without a thumbnail or
 	 *                a row without a picture.
+	 * @since 1.0.0
 	 */
 	public static function cell( string $markup, array $row, mixed $column ): string {
 		$key     = is_array( $column ) ? (string) ( $column['thumbnail'] ?? '' ) : '';
@@ -229,6 +237,7 @@ final class Pictures {
 	 * @param int   $size  Pixels each way.
 	 *
 	 * @return string Inline SVG, escaped, or '' for a URL or nothing.
+	 * @since 1.0.0
 	 */
 	public static function glyph( mixed $value, int $size = self::SIZE ): string {
 		if ( ! Icons::is_set_value( $value ) ) {
@@ -261,6 +270,7 @@ final class Pictures {
 	 * @param array<string, mixed> $tile `background` and `color`, hex.
 	 *
 	 * @return string Escaped markup, or nothing for no sign.
+	 * @since 1.0.0
 	 */
 	public static function sign( string $sign, int $size, array $tile = [] ): string {
 		$sign = trim( $sign );
@@ -289,6 +299,7 @@ final class Pictures {
 	 * @param array<string, mixed> $tile `background` and `color`, hex.
 	 *
 	 * @return string ";background:#…;color:#…", or nothing.
+	 * @since 1.0.0
 	 */
 	private static function tile_style( array $tile ): string {
 		$style = '';
@@ -313,6 +324,7 @@ final class Pictures {
 	 * @param int   $size  Pixels each way.
 	 *
 	 * @return string Escaped markup, or nothing when the value is not one.
+	 * @since 1.0.0
 	 */
 	private static function tiled_icon( mixed $value, int $size ): string {
 		if ( ! is_array( $value ) || ! Icons::is_set_value( $value['icon'] ?? null ) ) {
@@ -335,6 +347,7 @@ final class Pictures {
 	 * @param mixed $value A row's thumbnail.
 	 *
 	 * @return string The sign, at most four characters; empty for none.
+	 * @since 1.0.0
 	 */
 	private static function sign_value( mixed $value ): string {
 		if ( ! is_array( $value ) || ! is_string( $value['sign'] ?? null ) ) {
@@ -350,6 +363,7 @@ final class Pictures {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function thumbnail_value( array $row ): string {
 		return is_string( $row['thumbnail'] ?? null ) ? trim( $row['thumbnail'] ) : '';
@@ -363,6 +377,7 @@ final class Pictures {
 	 * @param string $classes Its classes.
 	 *
 	 * @return string The image, escaped, or nothing without a URL.
+	 * @since 1.0.0
 	 */
 	private static function image( string $url, int $size, string $classes ): string {
 		$url = esc_url( $url );

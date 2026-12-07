@@ -27,6 +27,8 @@ use SugarCommerce\Reports\Format;
  * `layout` forces either. Everything else about the two is CSS, keyed on a
  * class on the body: the same components, the same controls bar, the same
  * links to the same addresses.
+ *
+ * @since 1.0.0
  */
 trait Layout {
 
@@ -37,6 +39,7 @@ trait Layout {
 	 * all ask here, so they cannot disagree about which one it is.
 	 *
 	 * @return string `tabs` or `sidebar`.
+	 * @since 1.0.0
 	 */
 	public function get_layout(): string {
 		$layout = (string) ( $this->config['layout'] ?? 'auto' );
@@ -60,6 +63,7 @@ trait Layout {
 	 * hides them in either layout.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function has_sidebar(): bool {
 		return 'sidebar' === $this->get_layout()
@@ -75,6 +79,7 @@ trait Layout {
 	 * is the tabs' own, which is their `position`.
 	 *
 	 * @return array<int, array{heading: string, tabs: array<string, array<string, mixed>>}>
+	 * @since 1.0.0
 	 */
 	protected function sidebar_sections(): array {
 		$sections = [ '' => [] ];
@@ -113,6 +118,7 @@ trait Layout {
 	 * @param string $current_tab The section being shown.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_sidebar( string $current_tab ): void {
 		printf(
@@ -162,6 +168,7 @@ trait Layout {
 	 * @param bool                 $icons   Whether any section has an icon.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_sidebar_link( string $key, array $tab, bool $current, bool $icons = false ): void {
 		// Decorative either way: the label beside it says the same thing.
@@ -200,6 +207,7 @@ trait Layout {
 	 * @param string $current_tab Current active tab.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_sidebar_page( string $current_tab ): void {
 		$title = ! empty( $this->config['header_title'] )
@@ -256,6 +264,7 @@ trait Layout {
 	 * @param string $current_tab Current active tab.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function section_title( string $current_tab ): string {
 		if ( count( $this->tabs ) < 2 || '' === $current_tab || array_key_first( $this->tabs ) === $current_tab ) {

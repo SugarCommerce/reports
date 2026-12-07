@@ -28,6 +28,8 @@ use SugarCommerce\Reports\RestApi;
  * period and the filters, `data_callback` with those and `offset`, `limit`
  * and `after`, and `filename` with the period and the export's
  * configuration.
+ *
+ * @since 1.0.0
  */
 trait ExportHandler {
 
@@ -40,6 +42,7 @@ trait ExportHandler {
 	 * @param string $export_id The export's key on this report.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function export_key( string $export_id ): string {
 		return $this->id . '-' . sanitize_key( $export_id );
@@ -52,6 +55,7 @@ trait ExportHandler {
 	 * @param array<string, mixed> $export Its configuration, normalized.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function register_export( string $key, array $export ): void {
 		$report = $this;
@@ -90,6 +94,7 @@ trait ExportHandler {
 	 * @param string $export_id Export ID.
 	 *
 	 * @return array|null Export config or null if not found.
+	 * @since 1.0.0
 	 */
 	public function find_export_config( string $export_id ): ?array {
 		foreach ( $this->exports as $tab_exports ) {

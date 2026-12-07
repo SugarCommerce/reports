@@ -16,9 +16,9 @@ use SugarCommerce\Reports\Format;
 use SugarCommerce\Reports\Utils\Runtime;
 
 /**
- * Trait ComponentRenderer
- *
  * Handles rendering of report components.
+ *
+ * @since 1.0.0
  */
 trait ComponentRenderer {
 
@@ -35,6 +35,7 @@ trait ComponentRenderer {
      * @param array $components Components to render.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_components( array $components ): void {
         if ( empty( $components ) ) {
@@ -80,6 +81,7 @@ trait ComponentRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_component( string $component_id, array $component ): void {
         $type = $component['type'] ?? 'tile';
@@ -171,6 +173,7 @@ trait ComponentRenderer {
      * @param array  $component    Component configuration.
      *
      * @return void
+     * @since 1.0.0
      */
     protected function render_html_component( string $component_id, array $component ): void {
         $width_class = $this->get_width_class( $component['width'] ?? 'full' );
@@ -217,6 +220,7 @@ trait ComponentRenderer {
      * @param array $component Component configuration.
      *
      * @return string
+     * @since 1.0.0
      */
     protected function html_content( array $component ): string {
         if ( ! empty( $component['render_callback'] ) && is_callable( $component['render_callback'] ) ) {
@@ -250,6 +254,7 @@ trait ComponentRenderer {
      * @param string $width Width setting.
      *
      * @return string
+     * @since 1.0.0
      */
     protected function get_width_class( string $width ): string {
         return match ( $width ) {
@@ -273,6 +278,7 @@ trait ComponentRenderer {
      * @param array  $component Component configuration (for currency option).
      *
      * @return string
+     * @since 1.0.0
      */
     protected function format_value( $value, string $format, array $component = [] ): string {
         return Format::value( $value, $format, (string) ( $component['currency'] ?? 'USD' ) );
@@ -284,6 +290,7 @@ trait ComponentRenderer {
      * @param mixed $change The change value.
      *
      * @return string
+     * @since 1.0.0
      */
     protected function format_change( $change ): string {
         return Format::change( $change );

@@ -19,6 +19,8 @@ use SugarCommerce\Reports\EmptyState;
  * The card round a component drawn whole on the server (Drawn): its
  * title, its description, and what it draws, with its data, on the first
  * render -- a refresh puts new markup in the same place.
+ *
+ * @since 1.0.0
  */
 trait DrawnRenderer {
 
@@ -29,6 +31,7 @@ trait DrawnRenderer {
 	 * @param array<string, mixed> $component    Its configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_drawn( string $component_id, array $component ): void {
 		$type  = (string) ( $component['type'] ?? '' );

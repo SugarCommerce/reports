@@ -23,6 +23,8 @@ use SugarCommerce\Reports\Format;
  * has to be threaded through. The button, the bar and Cancel at the foot of
  * each card are sugarcommerce/exports' controls; the card hands them its
  * filters and the period when they start.
+ *
+ * @since 1.0.0
  */
 trait ExportForm {
 
@@ -30,8 +32,10 @@ trait ExportForm {
 	 * Render exports section.
 	 *
 	 * @param array $exports Exports for current tab.
+	 * @param int   $columns Cards across the grid; 0 for as many as fit.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_exports_section( array $exports, int $columns = 0 ): void {
 		$columns_class = $columns > 0 ? ' reports-exports-columns-' . $columns : '';
@@ -59,6 +63,7 @@ trait ExportForm {
 	 * @param array $exports The tab's exports.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_export_period( array $exports ): void {
 		$dated  = array_filter( $exports, static fn( $export ): bool => ! empty( $export['show_period'] ) );
@@ -96,6 +101,7 @@ trait ExportForm {
 	 * @param array  $export    Export configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_export_card( string $export_id, array $export ): void {
 		?>
@@ -138,6 +144,7 @@ trait ExportForm {
 	 * @param array  $filters   Filter configuration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_export_filters( string $export_id, array $filters ): void {
 		foreach ( $filters as $filter_key => $filter ) {
@@ -198,6 +205,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_select_filter( string $field_id, string $field_name, array $options, array $filter ): void {
 		$default = $filter['default'] ?? '';
@@ -226,6 +234,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_multiselect_filter( string $field_id, string $field_name, array $options, array $filter ): void {
 		$default = (array) ( $filter['default'] ?? [] );
@@ -251,6 +260,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_date_filter( string $field_id, string $field_name, array $filter ): void {
 		$default = $filter['default'] ?? '';
@@ -271,6 +281,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_daterange_filter( string $field_id, string $field_name, array $filter ): void {
 		$default_start = $filter['default_start'] ?? '';
@@ -303,6 +314,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_checkbox_filter( string $field_id, string $field_name, array $options, array $filter ): void {
 		$default = (array) ( $filter['default'] ?? [] );
@@ -330,6 +342,7 @@ trait ExportForm {
 	 * @param array  $filter     Filter config.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function render_text_filter( string $field_id, string $field_name, array $filter ): void {
 		$default     = $filter['default'] ?? '';

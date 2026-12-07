@@ -126,6 +126,7 @@ final class StampedCache {
 	 * @param string[]|null $defaults The kinds an answer reads when it names none;
 	 *                                every kind, any write, when null.
 	 * @param int           $ttl      Seconds an answer is kept, at most.
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		private readonly string $option,
@@ -154,6 +155,7 @@ final class StampedCache {
 	 *                                   at construction when not said.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function remember( string $name, mixed $args, callable $compute, ?array $kinds = null ): mixed {
 		$key   = $this->key( $name, $args );
@@ -208,6 +210,7 @@ final class StampedCache {
 	 * @param callable(): mixed $compute Works it out.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function memo( string $name, mixed $args, callable $compute ): mixed {
 		$key = $this->key( $name, $args );
@@ -228,6 +231,7 @@ final class StampedCache {
 	 * @param string $kind The kind, such as `order`.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function bump( string $kind ): void {
 		$this->answers = [];
@@ -249,6 +253,7 @@ final class StampedCache {
 	 * calls it to end one.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function flush(): void {
 		if ( [] === $this->dirty ) {
@@ -271,6 +276,7 @@ final class StampedCache {
 	 * Every kind's stamp. A kind never written to has none.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function stamps(): array {
 		$stamps = get_option( $this->option, [] );
@@ -284,6 +290,7 @@ final class StampedCache {
 	 * writes are forgotten unmoved.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function forget(): void {
 		$this->answers = [];
@@ -303,6 +310,7 @@ final class StampedCache {
 	 * @param mixed  $args What it depends on.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function key( string $name, mixed $args ): string {
 		$context = $this->context instanceof Closure ? (array) ( $this->context )() : $this->context;
@@ -319,6 +327,7 @@ final class StampedCache {
 	 * @param array<string, mixed> $kept    The request's answers to add it to.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	private function work( string $key, callable $compute, array &$kept ): mixed {
 		$writes = $this->writes;
@@ -338,6 +347,7 @@ final class StampedCache {
 	 * @param string[]|null $kinds The kinds.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function written( ?array $kinds ): bool {
 		if ( null === $kinds ) {
@@ -354,6 +364,7 @@ final class StampedCache {
 	 * @param string[]|null $kinds The kinds.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function stamps_of( ?array $kinds ): array {
 		$stamps = $this->stamps();
