@@ -862,7 +862,7 @@ again and fails when the result differs from what was committed.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 
 The script's refreshes, exports and screen options go through `wp.apiFetch`
 (which the build imports), so a report left open past its nonce's life,
