@@ -12,28 +12,6 @@ import { data, setData } from '../../lib/data';
 import { applyPagination } from './paging';
 
 /**
- * A value for a JavaScript string in single quotes, inside an attribute.
- *
- * Backslash first, or the escapes added after it are escaped again. PHP's
- * esc_js() runs addslashes(), which covers all three; this once covered
- * two, so a value ending in a backslash closed the string it was supposed
- * to be inside and everything after it was code.
- *
- * @param {*} text The value.
- * @return {*} The escaped text; anything not a string as it was.
- */
-export function escapeJs( text ) {
-	if ( typeof text !== 'string' ) {
-		return text;
-	}
-
-	return text
-		.replace( /\\/g, '\\\\' )
-		.replace( /'/g, "\\'" )
-		.replace( /"/g, '\\"' );
-}
-
-/**
  * A table's columns and row actions, read from what the page shows.
  *
  * For a table PHP drew without `data-table-config`.
@@ -84,10 +62,7 @@ export function readTableConfig( wrapper, t ) {
 					.getAttribute( 'class' )
 					?.replace( /reports-row-action[^\s]*/g, '' )
 					.trim() || '',
-			confirm:
-				link
-					.getAttribute( 'onclick' )
-					?.match( /confirm\('([^']+)'\)/ )?.[ 1 ] || '',
+			confirm: link.getAttribute( 'data-reports-confirm' ) || '',
 			target: link.getAttribute( 'target' ) || '',
 		} );
 	} );
@@ -176,11 +151,9 @@ function actionsCell( actions, raw ) {
 			);
 		}
 
+		// Asked in the page before the link goes (rowQuestion()).
 		if ( action.confirm ) {
-			link.setAttribute(
-				'onclick',
-				"return confirm('" + escapeJs( action.confirm ) + "')"
-			);
+			link.setAttribute( 'data-reports-confirm', action.confirm );
 		}
 
 		if ( action.target ) {
@@ -293,4 +266,34 @@ export function updateTable( wrapper, config, values, t ) {
 		setData( container, 'current-page', 1 );
 		applyPagination( container, t );
 	}
+}
+
+/**
+ * The question a row action asks before it goes: its `confirm` as the
+ * title, yes in the link's own words ("Delete", not "OK"), and red for an
+ * action that takes something away (a `delete` key, or core's
+ * `submitdelete`, `delete` or `trash` class).
+ *
+ * @param {Element} link The row action's link.
+ * @param {Object}  i18n The copy's words (`cancel`).
+ * @return {Object|null} What to ask (the dialog's ask()), or null for a link that does not ask.
+ */
+export function rowQuestion( link, i18n = {} ) {
+	const title = link.getAttribute( 'data-reports-confirm' );
+
+	if ( ! title ) {
+		return null;
+	}
+
+	return {
+		title,
+		accept: link.textContent.trim() || i18n.goAhead || 'Go ahead',
+		cancel: i18n.cancel || 'Cancel',
+		danger: [
+			'reports-row-action-delete',
+			'submitdelete',
+			'delete',
+			'trash',
+		].some( ( name ) => link.classList.contains( name ) ),
+	};
 }

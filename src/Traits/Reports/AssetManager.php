@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Fields\Assets as FieldAssets;
+use SugarCommerce\Fields\Dialog;
 use SugarCommerce\Exports\Controls;
 use SugarCommerce\Plugin\Assets;
 use SugarCommerce\Reports\Format;
@@ -66,10 +67,13 @@ trait AssetManager {
 		// to core's .privacy-settings-header and the tabs stack one per line.
 		( new FieldAssets() )->enqueue();
 
+		// With the look of the question a row action asks first:
+		// sugarcommerce/fields' dialog, which the script carries.
 		Assets::enqueue_style(
 			Runtime::handle(),
 			__FILE__,
-			'css/reports.css'
+			'css/reports.css',
+			[ Dialog::style() ]
 		);
 
 		// Built from assets/js into assets/build, with Chart.js bundled in. It
@@ -108,6 +112,8 @@ trait AssetManager {
 				'error'          => __( 'Error', 'sugarcommerce' ),
 				'noData'         => __( 'No data available', 'sugarcommerce' ),
 				'noChartData'    => __( 'Nothing to chart for this period yet.', 'sugarcommerce' ),
+				'cancel'         => __( 'Cancel', 'sugarcommerce' ),
+				'goAhead'        => __( 'Go ahead', 'sugarcommerce' ),
 
 				// Refresh / Last Updated
 				'updatedJustNow' => __( 'Updated just now', 'sugarcommerce' ),

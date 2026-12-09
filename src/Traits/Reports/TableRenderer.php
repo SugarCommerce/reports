@@ -218,8 +218,9 @@ trait TableRenderer {
             $attrs = sprintf( 'href="%s"', esc_url( $url ) );
             $attrs .= sprintf( ' class="reports-row-action reports-row-action-%s %s"', esc_attr( $action_key ), esc_attr( $class ) );
 
+            // Asked in the page before the link goes (assets/js/reports.js).
             if ( $confirm ) {
-                $attrs .= sprintf( ' onclick="return confirm(\'%s\')"', esc_js( $confirm ) );
+                $attrs .= sprintf( ' data-reports-confirm="%s"', esc_attr( $confirm ) );
             }
 
             if ( ! empty( $action['target'] ) ) {

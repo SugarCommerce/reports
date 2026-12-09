@@ -13,11 +13,12 @@ import {
 	pageWindow,
 } from '../../assets/js/reports/tables/paging';
 import {
-	escapeJs,
 	readTableConfig,
 	readTableConfigs,
+	rowQuestion,
 	updateTable,
 } from '../../assets/js/reports/tables/rows';
+import { askOnClick } from '../../../fields/assets/js/dialog/ask.js';
 import { compareCells } from '../../assets/js/reports/tables/sort';
 import {
 	cleanup,
@@ -74,21 +75,69 @@ const press = ( label ) =>
 		)
 	);
 
-describe( 'escapeJs, which writes into a string inside an onclick', () => {
-	test( 'quotes and backslashes, as esc_js() does', () => {
-		expect( escapeJs( "it's" ) ).toBe( "it\\'s" );
-		expect( escapeJs( 'say "hi"' ) ).toBe( 'say \\"hi\\"' );
-		expect( escapeJs( 'a\\b' ) ).toBe( 'a\\\\b' );
+describe( 'a row action that asks first', () => {
+	test( "its words, yes in the link's, red for a delete", () => {
+		document.body.innerHTML =
+			'<a class="reports-row-action reports-row-action-delete" data-reports-confirm="Delete order #1204?">Delete</a>' +
+			'<a class="reports-row-action reports-row-action-resend" data-reports-confirm="Resend it?">Resend</a>' +
+			'<a class="reports-row-action reports-row-action-edit">Edit</a>';
+
+		const [ remove, resend, edit ] = document.querySelectorAll( 'a' );
+
+		expect( rowQuestion( remove, { cancel: 'Keep it' } ) ).toEqual( {
+			title: 'Delete order #1204?',
+			accept: 'Delete',
+			cancel: 'Keep it',
+			danger: true,
+		} );
+		expect( rowQuestion( resend ).danger ).toBe( false );
+		expect( rowQuestion( resend ).cancel ).toBe( 'Cancel' );
+		expect( rowQuestion( edit ) ).toBeNull();
 	} );
 
-	test( 'a trailing backslash does not escape the closing quote', () => {
-		const inside = "return confirm('" + escapeJs( 'x\\' ) + "')";
+	test( 'asked in the page: no stays, yes goes', async () => {
+		document.body.innerHTML =
+			'<div class="reports-row-actions-wrap"></div>';
 
-		expect( inside.endsWith( "\\\\')" ) ).toBe( true );
-	} );
+		const went = [];
 
-	test( 'not a string: handed back untouched', () => {
-		expect( escapeJs( 42 ) ).toBe( 42 );
+		// What the browser would follow: a click on the link that nothing
+		// stopped.
+		document.addEventListener( 'click', ( event ) => {
+			if ( event.target.closest( '.reports-row-action' ) ) {
+				went.push( event.defaultPrevented ? 'stopped' : 'went' );
+				event.preventDefault();
+			}
+		} );
+
+		const stop = askOnClick(
+			document,
+			'.reports-row-action[data-reports-confirm]',
+			( link ) => rowQuestion( link )
+		);
+
+		// Drawn after the listener, as a refresh draws rows.
+		document.querySelector( '.reports-row-actions-wrap' ).innerHTML =
+			'<a href="/delete/7" class="reports-row-action reports-row-action-delete" data-reports-confirm="Delete it?">Delete</a>';
+
+		const link = document.querySelector( 'a' );
+		const dialog = () =>
+			document.querySelector( 'dialog.sugarcommerce-dialog' );
+
+		link.click();
+		expect( dialog().querySelector( 'h2' ).textContent ).toBe(
+			'Delete it?'
+		);
+		dialog().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( went ).toEqual( [] );
+
+		link.click();
+		dialog().querySelector( '.sugarcommerce-dialog__accept' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( went ).toEqual( [ 'went' ] );
+
+		stop();
 	} );
 } );
 
@@ -340,7 +389,7 @@ describe( 'configuration', () => {
 						<thead><tr><th class="sortable" data-column="id"> ID </th><th data-column="name">Name</th><th>No key</th><th class="reports-table-actions-col" data-column="x">Actions</th></tr></thead>
 						<tbody><tr><td>1</td><td>A</td><td class="reports-table-actions"><div class="reports-row-actions-wrap">
 							<a href="/edit/{id}" class="reports-row-action reports-row-action-edit extra" target="_blank">Edit</a> <span class="sep">|</span>
-							<a href="/delete/{id}" class="reports-row-action reports-row-action-delete" onclick="return confirm('Sure?')">Delete</a>
+							<a href="/delete/{id}" class="reports-row-action reports-row-action-delete" data-reports-confirm="Sure?">Delete</a>
 							<a href="#" class="reports-row-action reports-row-action-row">Row</a>
 						</div></td></tr></tbody>
 					</table>
@@ -540,10 +589,13 @@ describe( 'rows drawn again', () => {
 			'reports-row-action reports-row-action-edit one two'
 		);
 		expect( links[ 0 ].getAttribute( 'target' ) ).toBe( '_blank' );
-		expect( links[ 0 ].hasAttribute( 'onclick' ) ).toBe( false );
+		expect( links[ 0 ].hasAttribute( 'data-reports-confirm' ) ).toBe(
+			false
+		);
 		expect( links[ 1 ].textContent ).toBe( 'delete' );
-		expect( links[ 1 ].getAttribute( 'onclick' ) ).toBe(
-			"return confirm('It\\'s gone\\\\')"
+		expect( links[ 1 ].hasAttribute( 'onclick' ) ).toBe( false );
+		expect( links[ 1 ].getAttribute( 'data-reports-confirm' ) ).toBe(
+			"It's gone\\"
 		);
 		expect( links[ 1 ].hasAttribute( 'target' ) ).toBe( false );
 		expect(
