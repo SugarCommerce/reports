@@ -808,3 +808,11 @@ if ( ! function_exists( 'selected' ) ) {
  * reason as the currencies: classes, not functions.
  */
 require_once __DIR__ . '/stubs/Rest.php';
+
+if ( ! function_exists( 'delete_option' ) ) {
+	function delete_option( $option ) {
+		unset( $GLOBALS['fk_options'][ $option ] );
+
+		return true;
+	}
+}
