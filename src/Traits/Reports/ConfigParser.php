@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Reports\Traits\Reports;
 
 use SugarCommerce\Reports\Format;
+use SugarCommerce\Support\Arr;
 use SugarCommerce\Text\Text;
 
 /**
@@ -453,7 +454,7 @@ trait ConfigParser {
 		$hidden = $this->hidden_components();
 
 		if ( [] !== $hidden ) {
-			$components = array_diff_key( $components, array_flip( $hidden ) );
+			$components = Arr::except( $components, $hidden );
 		}
 
 		// Sort by order
