@@ -822,6 +822,13 @@ npm run lint:js
 The build's files are what ship, with the sources beside them. CI builds
 again and fails when the result differs from what was committed.
 
+The bundle holds Chart.js and the colour library it uses, both MIT, and the
+minifier takes their copyright notices out. So the build writes
+`assets/build/reports.js.LICENSE.txt` beside it (`webpack.config.js`): each
+package bundled from `node_modules`, with its version and its licence in
+full, read from the package. It ships wherever the script does; a bundled
+package with no licence file stops the build.
+
 ## Security
 
 * Reading what you may not: every route asks the report's capability. An

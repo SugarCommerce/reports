@@ -60,6 +60,33 @@ final class ScriptsTest extends TestCase {
 	}
 
 	/**
+	 * The minifier takes Chart.js's copyright notice out of the bundle, and
+	 * its licence asks that the notice go wherever the code does: the build
+	 * writes each bundled package's licence, in full, beside the script
+	 * (webpack.config.js). The bundle is never there without it, and the
+	 * notice is for the version that is in the bundle.
+	 */
+	public function test_what_is_bundled_ships_with_its_licence(): void {
+		$build   = dirname( __DIR__, 2 ) . '/assets/build/reports.js';
+		$notices = (string) file_get_contents( $build . '.LICENSE.txt' );
+
+		$this->assertStringStartsWith( 'reports.js includes the following software.', $notices );
+
+		foreach (
+			[
+				'chart.js 4.6.1'  => 'Chart.js Contributors',
+				'@kurkle/color 0' => 'Jukka Kurkela',
+			] as $package => $holder
+		) {
+			$this->assertStringContainsString( "\n{$package}", $notices, $package );
+			$this->assertMatchesRegularExpression( '/Copyright \(c\) [0-9-]+ ' . preg_quote( $holder, '/' ) . '/', $notices, $package );
+		}
+
+		$this->assertSame( 2, substr_count( $notices, 'Permission is hereby granted, free of charge' ), 'Each licence in full.' );
+		$this->assertSame( 2, substr_count( $notices, 'The above copyright notice and this permission notice shall be included' ) );
+	}
+
+	/**
 	 * The report's screen loads the build, under the copy's handle -- the
 	 * one its settings are published under -- in the footer.
 	 */
