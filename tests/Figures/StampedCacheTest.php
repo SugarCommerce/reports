@@ -51,6 +51,24 @@ final class StampedCacheTest extends TestCase {
 
 		unset( $GLOBALS['fk_options']['myplugin_stats_version'], $GLOBALS['fk_actions']['shutdown'], $GLOBALS['rp_object_cache'] );
 
+		// The options table, which this request's copy of the stamps can be
+		// behind. Null for a table that agrees with it.
+		$GLOBALS['fk_options_table'] = null;
+		$GLOBALS['wpdb']             = new class() {
+			public string $options = 'wp_options';
+
+			public function prepare( string $query, mixed ...$args ): string {
+				return vsprintf( str_replace( '%s', "'%s'", $query ), $args );
+			}
+
+			public function get_var( string $query ): ?string {
+				$name  = 1 === preg_match( "/option_name = '([^']+)'/", $query, $found ) ? $found[1] : '';
+				$value = $GLOBALS['fk_options_table'][ $name ] ?? get_option( $name, null );
+
+				return null === $value ? null : serialize( $value );
+			}
+		};
+
 		$this->worked  = 0;
 		$this->context = [ 'GBP', false ];
 		$this->cache   = new StampedCache( 'myplugin_stats_version', 'myplugin_stats', fn(): array => $this->context, [ 'order', 'customer' ] );
@@ -60,7 +78,7 @@ final class StampedCacheTest extends TestCase {
 	 * Leave nothing behind for the next suite.
 	 */
 	protected function tearDown(): void {
-		unset( $GLOBALS['rp_transients'], $GLOBALS['rp_transient_expires'], $GLOBALS['fk_options']['myplugin_stats_version'], $GLOBALS['fk_actions']['shutdown'], $GLOBALS['rp_object_cache'] );
+		unset( $GLOBALS['rp_transients'], $GLOBALS['rp_transient_expires'], $GLOBALS['fk_options']['myplugin_stats_version'], $GLOBALS['fk_actions']['shutdown'], $GLOBALS['rp_object_cache'], $GLOBALS['fk_options_table'], $GLOBALS['wpdb'] );
 	}
 
 	/**
@@ -159,6 +177,21 @@ final class StampedCacheTest extends TestCase {
 
 		$this->cache->flush();
 		$this->assertSame( $stamps, $this->cache->stamps(), 'Nothing left to move.' );
+	}
+
+	public function test_a_stamp_another_request_moved_meanwhile_is_kept(): void {
+		// This request began, and read the stamps, before the order came.
+		$GLOBALS['fk_options']['myplugin_stats_version'] = [ 'order' => 'before', 'cart' => 'before' ];
+		$this->cache->bump( 'cart' );
+
+		// The request that took the order has ended since.
+		$GLOBALS['fk_options_table'] = [ 'myplugin_stats_version' => [ 'order' => 'after', 'cart' => 'before' ] ];
+		$this->cache->flush();
+
+		$stamps = $this->cache->stamps();
+
+		$this->assertSame( 'after', $stamps['order'], 'Put back, the figures from before the order were current again.' );
+		$this->assertNotSame( 'before', $stamps['cart'] );
 	}
 
 	public function test_a_request_that_wrote_works_out_afresh_and_keeps_nothing(): void {

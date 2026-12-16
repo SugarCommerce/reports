@@ -433,6 +433,14 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 
+if ( ! function_exists( 'maybe_unserialize' ) ) {
+	function maybe_unserialize( $data ) {
+		$value = is_string( $data ) ? @unserialize( $data, [ 'allowed_classes' => false ] ) : $data;
+
+		return false === $value ? $data : $value;
+	}
+}
+
 if ( ! function_exists( 'update_option' ) ) {
 	function update_option( $option, $value, $autoload = null ) {
 		$GLOBALS['fk_options'][ $option ] = $value;

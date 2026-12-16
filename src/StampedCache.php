@@ -260,7 +260,7 @@ final class StampedCache {
 			return;
 		}
 
-		$stamps = $this->stamps();
+		$stamps = $this->stored();
 		$now    = uniqid( '', true );
 
 		foreach ( array_keys( $this->dirty ) as $kind ) {
@@ -280,6 +280,27 @@ final class StampedCache {
 	 */
 	public function stamps(): array {
 		$stamps = get_option( $this->option, [] );
+
+		return is_array( $stamps ) ? $stamps : [];
+	}
+
+	/**
+	 * Every kind's stamp as the options table has it now.
+	 *
+	 * This request's own copy is from when it began. Written back with one
+	 * stamp moved, it would put back every stamp another request has moved
+	 * since -- a visitor's basket saved while an order was being paid for
+	 * made the figures from before the order current again.
+	 *
+	 * @return array<string, string>
+	 * @since 1.0.0
+	 */
+	private function stored(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The cached copy is the one that is out of date.
+		$stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", $this->option ) );
+		$stamps = null === $stored ? [] : maybe_unserialize( $stored );
 
 		return is_array( $stamps ) ? $stamps : [];
 	}
