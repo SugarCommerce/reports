@@ -309,13 +309,13 @@ trait ComponentData {
 		return [
 			'type'              => 'progress',
 			'percent'           => $percent,
-			'formatted_percent' => number_format_i18n( $percent, $percent < 10 ? 1 : 0 ) . '%',
-			'formatted_figures' => sprintf(
+			'formatted_percent' => Format::plain( number_format_i18n( $percent, $percent < 10 ? 1 : 0 ) . '%' ),
+			'formatted_figures' => Format::plain( sprintf(
 				/* translators: 1: the value reached, 2: the target */
 				__( '%1$s of %2$s', 'sugarcommerce' ),
 				Format::value( $raw_value, $format, $currency ),
 				Format::value( $raw_target, $format, $currency )
-			),
+			) ),
 		];
 	}
 
@@ -354,12 +354,12 @@ trait ComponentData {
 			$value = (float) ( $row['value'] ?? 0 );
 
 			$payload[] = [
-				'label'           => wp_kses_post( (string) ( $row['label'] ?? '' ) ),
+				'label'           => Format::plain( wp_kses_post( (string) ( $row['label'] ?? '' ) ) ),
 				'width'           => round( ( $value / $largest ) * 100, 2 ),
 				'url'             => esc_url_raw( (string) ( $row['url'] ?? '' ) ),
 				...Pictures::payload( $row, Pictures::size( $component ) ),
-				'share'           => Format::share( $row, $value, $total ),
-				'formatted_value' => Format::value( $row['value'] ?? 0, $format, $currency ),
+				'share'           => Format::plain( Format::share( $row, $value, $total ) ),
+				'formatted_value' => Format::plain( Format::value( $row['value'] ?? 0, $format, $currency ) ),
 			];
 		}
 
@@ -386,13 +386,13 @@ trait ComponentData {
 			$row = (array) $row;
 
 			$payload[] = [
-				'label'           => wp_kses_post( (string) ( $row['label'] ?? '' ) ),
+				'label'           => Format::plain( wp_kses_post( (string) ( $row['label'] ?? '' ) ) ),
 				...Pictures::payload( $row, Pictures::size( $component ) ),
-				'formatted_value' => Format::value(
+				'formatted_value' => Format::plain( Format::value(
 					$row['value'] ?? '',
 					(string) ( $row['format'] ?? $component['value_format'] ?? 'number' ),
 					$currency
-				),
+				) ),
 			];
 		}
 

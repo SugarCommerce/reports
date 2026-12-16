@@ -105,21 +105,21 @@ final class TileData {
 		$payload = [
 			'type'             => 'tile',
 			'value'            => $value,
-			'formatted_value'  => $short ?? $exact,
+			'formatted_value'  => Format::plain( $short ?? $exact ),
 			'change'           => $change,
 			'change_direction' => $direction,
 			// Written here, as the page wrote it, so a refresh says "40,3%"
 			// on a German site and not "40.3%" -- or "from 3".
-			'formatted_change' => $label,
+			'formatted_change' => null === $label ? null : Format::plain( $label ),
 			'change_tone'      => is_string( $direction ) ? Format::tone( $direction, (string) ( $component['rising'] ?? 'good' ) ) : null,
 		];
 
 		if ( null !== $short ) {
-			$payload['exact_value'] = $exact;
+			$payload['exact_value'] = Format::plain( $exact );
 		}
 
 		if ( array_key_exists( 'note', $raw ) ) {
-			$payload['note'] = wp_strip_all_tags( (string) $raw['note'] );
+			$payload['note'] = Format::plain( wp_strip_all_tags( (string) $raw['note'] ) );
 		}
 
 		if ( array_key_exists( 'trend', $raw ) ) {
@@ -127,7 +127,13 @@ final class TileData {
 		}
 
 		if ( array_key_exists( 'state', $raw ) ) {
-			$payload['state'] = self::state( $raw['state'] );
+			$state = self::state( $raw['state'] );
+
+			if ( null !== $state ) {
+				$state['label'] = Format::plain( $state['label'] );
+			}
+
+			$payload['state'] = $state;
 		}
 
 		return $payload;

@@ -262,6 +262,26 @@ final class Format {
 	}
 
 	/**
+	 * A formatted value, as the words the page shows.
+	 *
+	 * The page prints these through esc_html(), which leaves an entity that
+	 * is already there to the browser: `Tom &amp; Jerry`, or the `&nbsp;`
+	 * number_format_i18n() writes thousands with in some languages. The
+	 * refresh writes the same value as text, where an entity is letters, so
+	 * it is sent as what the browser would have made of it.
+	 *
+	 * Text, not markup: whatever prints it escapes it.
+	 *
+	 * @param string $value The formatted value.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	public static function plain( string $value ): string {
+		return html_entity_decode( esc_html( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	}
+
+	/**
 	 * An icon, ready to print.
 	 *
 	 * Every icon this library draws comes through here, whether a report

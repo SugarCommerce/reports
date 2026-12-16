@@ -40,6 +40,7 @@ final class PayloadTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		Registry::instance()->unregister( 'takings' );
+		unset( $GLOBALS['fk_thousands'] );
 	}
 
 	/**
@@ -232,5 +233,67 @@ final class PayloadTest extends TestCase {
 		$this->report( [], [ 'name' => 'Name' ] );
 
 		$this->assertSame( [], $this->payload()['rows'] ?? null );
+	}
+
+	/**
+	 * Everything the script writes as text arrives as text.
+	 *
+	 * The page prints these through esc_html(), where an entity is the
+	 * character it stands for. The script sets textContent, where it is five
+	 * letters: after the first refresh "Tom & Jerry" read "Tom &amp; Jerry",
+	 * and 1 204 read "1&nbsp;204" on a site whose language writes thousands
+	 * with a space.
+	 */
+	public function test_words_and_figures_arrive_as_text_and_not_entities(): void {
+		$GLOBALS['fk_thousands'] = '&nbsp;';
+
+		$rows = static fn(): array => [
+			'rows' => [ [ 'label' => 'Tom & Jerry', 'value' => 12040, 'share' => 'R&amp;D' ] ],
+		];
+
+		new Reports(
+			'takings',
+			[
+				'compact_tiles' => true,
+				'tabs'          => [ 'main' => [ 'label' => 'Main' ] ],
+				'components'    => [
+					'sold'     => [
+						'type'          => 'tile',
+						'tab'           => 'main',
+						'data_callback' => static fn(): array => [
+							'value' => 12040,
+							'note'  => number_format_i18n( 1204 ) . ' kits & loops',
+							'state' => [ 'label' => 'Up & up', 'tone' => 'good' ],
+						],
+					],
+					'goal'     => [
+						'type'          => 'progress',
+						'tab'           => 'main',
+						'data_callback' => static fn(): array => [ 'value' => 1204, 'target' => 2408 ],
+					],
+					'products' => [ 'type' => 'breakdown', 'tab' => 'main', 'data_callback' => $rows ],
+					'glance'   => [ 'type' => 'stat_list', 'tab' => 'main', 'data_callback' => $rows ],
+				],
+			]
+		);
+
+		$request = new WP_REST_Request( 'GET', '/' );
+		$request->set_param( 'report_id', 'takings' );
+		$request->set_param( 'tab', 'main' );
+
+		$sent  = RestApi::get_all_components_data( $request )->get_data()['components'];
+		$space = "\u{00A0}";
+
+		$this->assertSame( "12{$space}040", $sent['sold']['exact_value'] ?? null );
+		$this->assertSame( "1{$space}204 kits & loops", $sent['sold']['note'] ?? null );
+		$this->assertSame( 'Up & up', $sent['sold']['state']['label'] ?? null );
+		$this->assertSame( "1{$space}204 of 2{$space}408", $sent['goal']['formatted_figures'] ?? null );
+
+		$this->assertSame( 'Tom & Jerry', $sent['products']['rows'][0]['label'] ?? null );
+		$this->assertSame( 'R&D', $sent['products']['rows'][0]['share'] ?? null );
+		$this->assertSame( "12{$space}040", $sent['products']['rows'][0]['formatted_value'] ?? null );
+
+		$this->assertSame( 'Tom & Jerry', $sent['glance']['rows'][0]['label'] ?? null );
+		$this->assertSame( "12{$space}040", $sent['glance']['rows'][0]['formatted_value'] ?? null );
 	}
 }

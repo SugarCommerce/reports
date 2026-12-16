@@ -49,8 +49,9 @@ if ( ! function_exists( 'esc_attr' ) ) {
 }
 
 if ( ! function_exists( 'esc_html' ) ) {
+	// As core's, which leaves an entity that is already there alone.
 	function esc_html( $text ) {
-		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false );
 	}
 }
 
@@ -67,8 +68,11 @@ if ( ! function_exists( 'esc_url_raw' ) ) {
 }
 
 if ( ! function_exists( 'wp_kses_post' ) ) {
+	// As core's, which writes a bare ampersand as an entity.
 	function wp_kses_post( $text ) {
-		return strip_tags( (string) $text, '<a><p><strong><em><br><ul><ol><li><code>' );
+		$text = strip_tags( (string) $text, '<a><p><strong><em><br><ul><ol><li><code>' );
+
+		return (string) preg_replace( '/&(?!#?\w+;)/', '&amp;', $text );
 	}
 }
 
@@ -612,8 +616,10 @@ if ( ! function_exists( 'wp_kses' ) ) {
 }
 
 if ( ! function_exists( 'number_format_i18n' ) ) {
+	// $GLOBALS['fk_thousands'] is the locale's separator: '&nbsp;' for one
+	// that writes a space, as core's WP_Locale has it.
 	function number_format_i18n( $number, $decimals = 0 ) {
-		return number_format( (float) $number, (int) $decimals );
+		return str_replace( ',', $GLOBALS['fk_thousands'] ?? ',', number_format( (float) $number, (int) $decimals ) );
 	}
 }
 
