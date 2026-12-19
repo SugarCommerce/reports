@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/reports",
-  "description": "A reports screen for a WordPress plugin, from a description of what to show: a date range with comparison periods, headline tiles, charts, funnels, tables and progress bars, refreshed in place, with CSV exports through sugarcommerce/exports.",
+  "description": "Report screens for WordPress plugins: charts, tables and CSV exports.",
   "homepage": "https://github.com/SugarCommerce/reports",
   "type": "library",
   "license": "GPL-2.0-or-later",
