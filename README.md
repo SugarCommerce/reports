@@ -839,7 +839,7 @@ package with no licence file stops the build.
   `WP_DEBUG_DISPLAY`.
 * Spreadsheet formulas in an export, and a file outside its folder: the
   exports library's, which writes every cell through
-  `SugarCommerce\Text\Csv` and reads a file only from inside its guarded
+  `SugarCommerce\Csv\Csv` and reads a file only from inside its guarded
   folder.
 * Markup in a cell: cells are formatted and `wp_kses_post()`ed on the server
   for the page and the refresh alike; an action's `{placeholders}` are

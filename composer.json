@@ -98,6 +98,20 @@
       "options": {
         "symlink": false
       }
+    },
+    {
+      "type": "path",
+      "url": "../csv",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../display",
+      "options": {
+        "symlink": false
+      }
     }
   ],
   "require": {
