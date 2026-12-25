@@ -257,6 +257,20 @@ final class ChartTest extends TestCase {
 	}
 
 	/**
+	 * A figure that is as things stand now does not say the period.
+	 */
+	public function test_a_tile_can_leave_its_period_out(): void {
+		$tile = [
+			'type'          => 'tile',
+			'title'         => 'Active licences now',
+			'data_callback' => fn() => [ 'value' => 12 ],
+		];
+
+		$this->assertStringContainsString( '<span class="reports-tile-period">This month</span>', $this->renderer()->draw( 'now', $tile ) );
+		$this->assertStringNotContainsString( 'reports-tile-period', $this->renderer()->draw( 'now', [ 'show_period' => false ] + $tile ) );
+	}
+
+	/**
 	 * The figure above the chart, how it has changed, and a sentence under
 	 * them -- in the tiles' classes, escaped.
 	 */

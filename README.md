@@ -300,6 +300,8 @@ refresh alike, so the script only shows tooltips.
   `total`: each a bar on one scale where it falls, its figure signed, a
   step's share of the start beside it. An `optional` step of nought is left
   out.
+* A tile with **`'show_period' => false`** does not say the period under its
+  figure: one that is as things stand now, whatever period is looked at.
 * A tile's callback may return **`note`**: a muted second line under the
   figure ("2.9% of what was paid"), replaced by a refresh.
 * A tile's callback may return **`state`**: where the figure stands

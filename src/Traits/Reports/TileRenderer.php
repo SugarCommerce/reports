@@ -69,8 +69,9 @@ trait TileRenderer {
         // Worked out from the value before when the callback did not say.
         [ $change, $change_direction, $change_label ] = Format::tile_change( (array) $data, $component );
 
-        // Get period label from date range
-        $period_label = $this->get_period_label();
+        // The period under the figure, but for one that is as things stand
+        // now, whatever the period.
+        $period_label = ( $component['show_period'] ?? true ) ? $this->get_period_label() : '';
 
         // `heroicons-outline:banknotes`, or a Dashicons name with or
         // without its `dashicons-` prefix.
